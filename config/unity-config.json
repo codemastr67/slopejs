@@ -1,12 +1,12 @@
 {
   "companyName": "IDnet",
   "productName": "Slope",
-  "dataUrl": "https://raw.githubusercontent.com/codemastr67/slopejs/main/unityweb/slope.data.unityweb",
-  "wasmCodeUrl": "https://raw.githubusercontent.com/codemastr67/slopejs/main/unityweb/slope.wasm.code.unityweb",
-  "wasmFrameworkUrl": "https://raw.githubusercontent.com/codemastr67/slopejs/main/unityweb/slope.wasm.framework.unityweb",
+  "dataUrl": "../unityweb/slope.data.unityweb",
+  "wasmCodeUrl": "../unityweb/slope.wasm.code.unityweb",
+  "wasmFrameworkUrl": "../unityweb/slope.wasm.framework.unityweb",
   "asmCodeUrl": "",
-  "asmMemoryUrl": "https://raw.githubusercontent.com/codemastr67/slopejs/main/unityweb/slope.asm.memory.unityweb",
-  "asmFrameworkUrl": "https://raw.githubusercontent.com/codemastr67/slopejs/main/unityweb/slope.asm.framework.unityweb",
+  "asmMemoryUrl": "../unityweb/slope.asm.memory.unityweb",
+  "asmFrameworkUrl": "../unityweb/slope.asm.framework.unityweb",
   "TOTAL_MEMORY": 268435456,
   "graphicsAPI": [
     "WebGL 2.0",
@@ -17,7 +17,7 @@
   },
   "splashScreenStyle": "Dark",
   "backgroundColor": "#000000",
-  "progressLogoUrl": "https://raw.githubusercontent.com/codemastr67/slopejs/main/images/unity-loader-image-01.png",
-  "progressEmptyUrl": "https://raw.githubusercontent.com/codemastr67/slopejs/main/images/unity-loader-image-02.png",
-  "progressFullUrl": "https://raw.githubusercontent.com/codemastr67/slopejs/main/images/unity-loader-image-03.png"
+  "progressLogoUrl": "../images/unity-loader-image-01.png",
+  "progressEmptyUrl": "../images/unity-loader-image-02.png",
+  "progressFullUrl": "../images/unity-loader-image-03.png"
 }
