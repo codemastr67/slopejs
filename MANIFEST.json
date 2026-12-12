@@ -1,0 +1,243 @@
+{
+  "source_file": "index_under_15m_fixed.html",
+  "description": "Extracted assets from every Base64 data URI and Base64-wrapped Unity config in the supplied HTML.",
+  "items": [
+    {
+      "file": "raw/unity-config.decoded-from-base64.json.gz",
+      "bytes": 8808513,
+      "sha256": "afb5fc7c41e67317b812231e4b77e94679d7c6b7392e4f7930e95ff4fe1d2f6a",
+      "description": "Bytes after Base64 decoding the outer atob() payload; this is a gzip-compressed JSON config."
+    },
+    {
+      "file": "images/css-inline-image-01.png",
+      "bytes": 227845,
+      "sha256": "c25fe14429f49c9eb74f7d2cf78ca5388bc6f6160ad893a277f3c09ec550c7e2",
+      "description": "Base64 image embedded in the CSS data URI (MIME image/png)."
+    },
+    {
+      "file": "images/css-inline-image-02.png",
+      "bytes": 114,
+      "sha256": "ce9bb70697d8a0065a02e47be4be35ef0807ada4275b131e40a523bfca2eadf6",
+      "description": "Base64 image embedded in the CSS data URI (MIME image/png)."
+    },
+    {
+      "file": "images/css-inline-image-03.png",
+      "bytes": 84,
+      "sha256": "8b29c0eab94fa49b278039894be79a832675cecfafc6d98fd0c89a5d2a828804",
+      "description": "Base64 image embedded in the CSS data URI (MIME image/png)."
+    },
+    {
+      "file": "images/css-inline-image-04.png",
+      "bytes": 227845,
+      "sha256": "c25fe14429f49c9eb74f7d2cf78ca5388bc6f6160ad893a277f3c09ec550c7e2",
+      "description": "Base64 image embedded in the CSS data URI (MIME image/png)."
+    },
+    {
+      "file": "images/css-inline-image-05.png",
+      "bytes": 114,
+      "sha256": "ce9bb70697d8a0065a02e47be4be35ef0807ada4275b131e40a523bfca2eadf6",
+      "description": "Base64 image embedded in the CSS data URI (MIME image/png)."
+    },
+    {
+      "file": "images/css-inline-image-06.png",
+      "bytes": 84,
+      "sha256": "8b29c0eab94fa49b278039894be79a832675cecfafc6d98fd0c89a5d2a828804",
+      "description": "Base64 image embedded in the CSS data URI (MIME image/png)."
+    },
+    {
+      "file": "css/style.css",
+      "bytes": 1729,
+      "sha256": "60699342c7d824a8ac9ab48c1308b5e84678613b23ce4d94c4bbfb23db77ee61",
+      "description": "Decoded and formatted CSS; inline Base64 images are separate files in images/."
+    },
+    {
+      "file": "javascript/unity-progress.js",
+      "bytes": 707,
+      "sha256": "3c62cc93391b843b000ef6f94b6c4d253042c39894a82624c77d4b1784dc6d80",
+      "description": "Decoded JavaScript from the first text/javascript Base64 data URI (Unity loading progress helper)."
+    },
+    {
+      "file": "images/unity-loader-image-01.png",
+      "bytes": 2343,
+      "sha256": "b95da4db2adc10af8bee6bfccb5246cc356b3164ce7caf6c7581c1002d64b71b",
+      "description": "Base64 PNG embedded in UnityLoader JavaScript."
+    },
+    {
+      "file": "images/unity-loader-image-02.png",
+      "bytes": 155,
+      "sha256": "3c901e72986f57b3dd474c5b8db981da26ec1d9ad92af9edc722172678c07d44",
+      "description": "Base64 PNG embedded in UnityLoader JavaScript."
+    },
+    {
+      "file": "images/unity-loader-image-03.png",
+      "bytes": 137,
+      "sha256": "2832fafec86b420ee29e0e2126b95767a22bff85d30dc90ed8de36246b395fd8",
+      "description": "Base64 PNG embedded in UnityLoader JavaScript."
+    },
+    {
+      "file": "images/unity-loader-image-04.png",
+      "bytes": 2259,
+      "sha256": "270d4f3c53ec8acbef1657520116e9bbd5efe074e4fc12db05fdb9a745ae96bb",
+      "description": "Base64 PNG embedded in UnityLoader JavaScript."
+    },
+    {
+      "file": "images/unity-loader-image-05.png",
+      "bytes": 159,
+      "sha256": "efbfdb9313bdc0489d96339cf4352c1a80bc953050cf9a6c06a7ced0c0f1a4e2",
+      "description": "Base64 PNG embedded in UnityLoader JavaScript."
+    },
+    {
+      "file": "images/unity-loader-image-06.png",
+      "bytes": 142,
+      "sha256": "706765aced698c9790bb31eafd12b8161fadc46a62214926788a7a84cdc5fb51",
+      "description": "Base64 PNG embedded in UnityLoader JavaScript."
+    },
+    {
+      "file": "javascript/unity-loader.js",
+      "bytes": 147303,
+      "sha256": "0783b95b3045fa17558c493501007c6eda7773bc9f621a3289e288d2a0d050e3",
+      "description": "Decoded UnityLoader JavaScript; its six inline PNG data URIs are now separate files under images/."
+    },
+    {
+      "file": "unityweb/slope.data.unityweb",
+      "bytes": 8645658,
+      "sha256": "3aec7810114ffad4baccb65caca31f44dfa245840e9e12a9347d4e9e7991f66b",
+      "description": "Unity WebData archive (Base64-decoded raw archive)."
+    },
+    {
+      "file": "unityweb/slope.wasm.code.unityweb",
+      "bytes": 5027568,
+      "sha256": "27721ca71c3a5c43baf3dbc8deb90087a033c3bdd244f6f4575394d14d67f09a",
+      "description": "Gzip-wrapped WebAssembly code resource after Base64 decoding."
+    },
+    {
+      "file": "unity-uncompressed/slope.wasm",
+      "bytes": 17385769,
+      "sha256": "44a692cdf5e06f385aacd33fed537ff226f6ea95f5e4057b52e1b20fa61ef214",
+      "description": "Gzip-decompressed WebAssembly module (starts with the WebAssembly magic header)."
+    },
+    {
+      "file": "unityweb/slope.wasm.framework.unityweb",
+      "bytes": 144705,
+      "sha256": "d7aebf72f1eaf28015610961f93da6c5c786577f75a8b6703182091ef6993d85",
+      "description": "Gzip-wrapped WebAssembly framework JavaScript after Base64 decoding."
+    },
+    {
+      "file": "unity-uncompressed/slope.wasm.framework.js",
+      "bytes": 736234,
+      "sha256": "97d70d2f38b1f908aaabe20050d7fc824b68262774527dbd7e68942cbab7a572",
+      "description": "Gzip-decompressed Unity WebAssembly framework JavaScript."
+    },
+    {
+      "file": "unityweb/slope.asm.memory.unityweb",
+      "bytes": 555322,
+      "sha256": "655dfb62224c5af5a42e2c032732ee4d9b8f15f2f0f73a04b5946c172d3d5237",
+      "description": "Gzip-wrapped ASM memory resource after Base64 decoding."
+    },
+    {
+      "file": "unity-uncompressed/slope.asm.memory",
+      "bytes": 1931797,
+      "sha256": "15afe2c26ad9e908a8ef9b1f1b98a88a3b764d0ad3d3a2b9fe7513cf7a87d67a",
+      "description": "Gzip-decompressed ASM memory binary."
+    },
+    {
+      "file": "unityweb/slope.asm.framework.unityweb",
+      "bytes": 92804,
+      "sha256": "01e9eb68d2d06f276daf815b1d96cf67815059d538d8746498865b541a3425e7",
+      "description": "Gzip-wrapped ASM framework JavaScript after Base64 decoding."
+    },
+    {
+      "file": "unity-uncompressed/slope.asm.framework.js",
+      "bytes": 441302,
+      "sha256": "9cf68ed8ad3c732a0f4d4df17269042f199fb2bae6abfbe3c729495402e6bf15",
+      "description": "Gzip-decompressed ASM framework JavaScript."
+    },
+    {
+      "file": "unity-data-archive/Resources/unity_default_resources",
+      "bytes": 3261580,
+      "sha256": "82203c5931d9be43ea0494b77b5807f7050b9886e2daefb6284400b5533aa4ae",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "unity-data-archive/Managed/mono/2.0/machine.config",
+      "bytes": 27625,
+      "sha256": "531d0d5bc30466a8a7ea6c032639721d7f16aab57c9701ef0afab5fdb432792f",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "unity-data-archive/Il2CppData/Metadata/global-metadata.dat",
+      "bytes": 3758280,
+      "sha256": "5565e51d2b3d86cd748aa06a2435cf47c70898354985fda50397b75a356904cc",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "unity-data-archive/UnityEngine.xml",
+      "bytes": 70,
+      "sha256": "956a33ad3d17c5e2572567830e9a725e682500c08e6a2b44b23cf6f62d33efb0",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "unity-data-archive/boot.config",
+      "bytes": 27,
+      "sha256": "ca5f05780f0a824b3748a09b6d4ded9ca76588bba38aef00a780cfa6e25a91e0",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "unity-data-archive/data.unity3d",
+      "bytes": 1008177,
+      "sha256": "4930d7fd37fc4a02c09ef57286c252bf6ecfb27fdb49a640625c15fbad9bf9fe",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "unity-data-archive/methods_pointedto_by_uievents.xml",
+      "bytes": 578,
+      "sha256": "7ab091f6cb93d6e7beb6e3de03431222ca024e5fe6c7faee2f7657fc8af74e8b",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "unity-data-archive/preserved_derived_types.xml",
+      "bytes": 10962,
+      "sha256": "445a8e5d9ead1240dc6e2ae562313291d2035686a46aa57daf92781d2c3f02c4",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "unity-data-archive/sharedassets0.resource",
+      "bytes": 578008,
+      "sha256": "0b911dbdf0731cf2cfe7dadfe840ba417ad9b825af1c96d950c9a0c2cfb77e0c",
+      "description": "File unpacked from the Base64-decoded Unity WebData archive."
+    },
+    {
+      "file": "config/unity-config.json",
+      "bytes": 594,
+      "sha256": "361b2a1b34c630ddd780f6a7e30dcdbc607131f0a9bde3503d77a0763ec68f6d",
+      "description": "Readable Unity configuration with embedded Base64 resource values replaced by extracted relative file paths."
+    },
+    {
+      "file": "MANIFEST.json",
+      "bytes": 9943,
+      "sha256": "a893ac49d1a521046bf645c7444a37186f9f89973352c8857be4e39c64c8ba2d",
+      "description": "Inventory, file sizes, hashes, and extraction notes."
+    },
+    {
+      "file": "README.md",
+      "bytes": 1500,
+      "sha256": "e952a424f39a8b8ce2f6b9825138acac0faa31cfa97756a5341db4434c930288",
+      "description": "Guide to the extracted files and folder structure."
+    }
+  ],
+  "notes": [
+    "The .unityweb files are the exact bytes produced by Base64 decoding the source data URIs.",
+    "Gzip-wrapped Unity resources are also included in decompressed form under unity-uncompressed/.",
+    "The Unity data archive is included whole and unpacked into unity-data-archive/.",
+    "asmCodeUrl in the original config referenced the external filename slope_code.unityweb; that file was not embedded as Base64 in the supplied HTML and is not included."
+  ],
+  "summary": {
+    "css_data_uri_count": 1,
+    "javascript_data_uri_count": 2,
+    "css_inline_images_extracted": 6,
+    "unity_loader_inline_images_extracted": 6,
+    "unity_base64_resources_extracted": 5,
+    "unity_data_archive_members_unpacked": 9,
+    "total_files": 38
+  }
+}
