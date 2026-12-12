@@ -1,0 +1,20 @@
+{
+  "companyName": "IDnet",
+  "productName": "Slope",
+  "dataUrl": "unityweb/slope.data.unityweb",
+  "wasmCodeUrl": "unityweb/slope.wasm.code.unityweb",
+  "wasmFrameworkUrl": "unityweb/slope.wasm.framework.unityweb",
+  "asmCodeUrl": "slope_code.unityweb",
+  "asmMemoryUrl": "unityweb/slope.asm.memory.unityweb",
+  "asmFrameworkUrl": "unityweb/slope.asm.framework.unityweb",
+  "TOTAL_MEMORY": 268435456,
+  "graphicsAPI": [
+    "WebGL 2.0",
+    "WebGL 1.0"
+  ],
+  "webglContextAttributes": {
+    "preserveDrawingBuffer": false
+  },
+  "splashScreenStyle": "Dark",
+  "backgroundColor": "#000000"
+}
