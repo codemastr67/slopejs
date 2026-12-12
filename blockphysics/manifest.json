@@ -1,0 +1,37 @@
+{
+  "source": "index (3).html",
+  "source_bytes": 8066533,
+  "host_base": "https://codemastr67.github.io/slopejs/blockphysics",
+  "assets": [
+    {
+      "name": "physgun.glb",
+      "mime": "model/gltf-binary",
+      "bytes": 133240
+    },
+    {
+      "name": "pistol.glb",
+      "mime": "model/gltf-binary",
+      "bytes": 1361352
+    },
+    {
+      "name": "shotgun.glb",
+      "mime": "model/gltf-binary",
+      "bytes": 1532656
+    },
+    {
+      "name": "grenade.glb",
+      "mime": "model/gltf-binary",
+      "bytes": 2807976
+    },
+    {
+      "name": "texture.png",
+      "mime": "image/png",
+      "bytes": 7323
+    },
+    {
+      "name": "jumpscare.mp3",
+      "mime": "audio/mpeg",
+      "bytes": 23339
+    }
+  ]
+}
