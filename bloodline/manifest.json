@@ -1,0 +1,7 @@
+{
+  "source": "msmmstg/bloodline:index.html",
+  "source_sha": "307254609af9330d9adc13e6837d626ed872456f",
+  "source_characters": 3248318,
+  "packaging": "single embed.js bundle",
+  "asset_files": []
+}
