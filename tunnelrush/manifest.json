@@ -1,35 +1,31 @@
 {
   "source": "tunnelrushgame.io HAR + recovered Unity build ZIP",
-  "packaging": "standalone HTML split into five exact text chunks for GitHub upload-size compatibility; reconstructed in-browser before execution",
+  "packaging": "Direct-code embed.js with repository-hosted Unity payload assets; original standalone source HTML chunks preserved but not loaded at runtime.",
   "html_characters": 12293361,
-  "html_bytes": 12293363,
-  "redirect_patch": "embedded domain-lock redirect disabled",
-  "parts": [
+  "embed_file": "embed.js",
+  "google_sites_embed": "google-sites-embed.html",
+  "runtime": {
+    "uses_iframe": false,
+    "loads_publisher_page": false,
+    "code": "Embedded directly in embed.js",
+    "unity_assets": "assets/ (base64 text pieces combined into Blob URLs)"
+  },
+  "assets": [
     {
-      "file": "game.part1.txt",
-      "characters": 3000000,
-      "sha": "82ef23c955402b421558a064c3538e96c68e8b8f"
+      "name": "data",
+      "parts": 4,
+      "characters": 7166824
     },
     {
-      "file": "game.part2.txt",
-      "characters": 3000000,
-      "sha": "ecb80eb387cc5c866694e3cac212febb1490850b"
+      "name": "code",
+      "parts": 3,
+      "characters": 4708148
     },
     {
-      "file": "game.part3.txt",
-      "characters": 3000000,
-      "sha": "e0a4c2411916d25943644679c10475bdc7960cd7"
-    },
-    {
-      "file": "game.part4.txt",
-      "characters": 3000000,
-      "sha": "efd464f6ada83dfbc0b84c6ef8281cbbd6f29138"
-    },
-    {
-      "file": "game.part5.txt",
-      "characters": 293361,
-      "sha": "cdc089b1a9a7b8ac833399bcbceb9889df70c57f"
+      "name": "framework",
+      "parts": 1,
+      "characters": 95712
     }
   ],
-  "google_sites_embed": "google-sites-embed.html"
+  "source_chunks": "game.part1.txt through game.part5.txt (archival only)"
 }
