@@ -3,32 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#000000">
 <title>Tunnel Rush</title>
 <style>
-html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font:14px system-ui,sans-serif}
-#status{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box;background:#000}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}
+#tunnelrush-root{width:100%;height:100%;min-height:560px}
 </style>
 </head>
 <body>
-<div id="status">Loading Tunnel Rush…</div>
-<script>
-(async()=>{
-  const files=["game.part1.txt","game.part2.txt","game.part3.txt","game.part4.txt","game.part5.txt"];
-  const status=document.getElementById("status");
-  try{
-    const responses=await Promise.all(files.map(name=>fetch(new URL(name,location.href),{cache:"force-cache"})));
-    for(let i=0;i<responses.length;i++){
-      if(!responses[i].ok) throw new Error("Could not load game data part "+(i+1)+" (HTTP "+responses[i].status+")");
-    }
-    const html=(await Promise.all(responses.map(response=>response.text()))).join("");
-    if(!html.startsWith("<!doctype html>")&&!html.startsWith("<html")) throw new Error("The downloaded game data is incomplete.");
-    document.open();
-    document.write(html);
-    document.close();
-  }catch(error){
-    status.textContent="Tunnel Rush could not load: "+(error&&error.message?error.message:String(error));
-  }
-})();
-</script>
+<div id="tunnelrush-root" aria-label="Tunnel Rush game"></div>
+<script src="./embed.js"></script>
 </body>
 </html>
