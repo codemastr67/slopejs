@@ -1,0 +1,35 @@
+{
+  "game": "Liberty Biberty Destroyer",
+  "source": "dangertesting.com HAR capture",
+  "packaging": "Direct-code embed. Captured webpack bundles are hosted under _next/static/chunks; all 249 captured assets are stored as split Base64 JSON parts and reconstructed locally by the loader.",
+  "uses_iframe": false,
+  "loads_original_publisher_page": false,
+  "asset_count": 249,
+  "asset_part_count": 9,
+  "asset_part_files": [
+    "assets/raw.part01.txt",
+    "assets/raw.part02.txt",
+    "assets/raw.part03.txt",
+    "assets/raw.part04.txt",
+    "assets/raw.part05.txt",
+    "assets/raw.part06.txt",
+    "assets/raw.part07.txt",
+    "assets/raw.part08.txt",
+    "assets/raw.part09.txt"
+  ],
+  "webpack_bundle_count": 9,
+  "webpack_bundle_files": [
+    "_next/static/chunks/webpack-894d6cd434c3e1a5.js",
+    "_next/static/chunks/4bd1b696-c023c6e3521b1417.js",
+    "_next/static/chunks/255-2077a48cdb132ab0.js",
+    "_next/static/chunks/b536a0f1.c8af0baaa4d5a287.js",
+    "_next/static/chunks/bd904a5c.db54303232c8a55b.js",
+    "_next/static/chunks/f739f9f4.cf041f03d9b3a163.js",
+    "_next/static/chunks/e49654ac.93142be7ebab2ce2.js",
+    "_next/static/chunks/341.89851920280661d2.js",
+    "_next/static/chunks/89.7ad5bc96392a9e06.js"
+  ],
+  "stylesheet": "style.css",
+  "runtime": "embed.js",
+  "google_sites_embed": "google-sites-embed.html"
+}
