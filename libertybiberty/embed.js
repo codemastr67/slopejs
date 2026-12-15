@@ -16,7 +16,7 @@ async function boot(){
   const raw=JSON.parse(parts.join(""));
   const local=Object.create(null);
   for(const [p,v] of Object.entries(raw))local[p]="data:"+v[0]+";base64,"+v[1];
-  const origin="https://libertybiberty.vercel.app";
+  const origin="https://game-assets.invalid";
   function key(v){try{const x=v&&typeof v==="object"&&"url"in v?v.url:String(v);return new URL(x,origin).pathname}catch(_){return""}}
   const nativeFetch=window.fetch.bind(window);
   window.fetch=(input,init)=>{const k=key(input);if(local[k])return nativeFetch(local[k],init);const x=input&&typeof input==="object"&&"url"in input?input.url:String(input);if(/^(https?:)?\/\//i.test(x)||x.startsWith("/"))return Promise.resolve(new Response("",{status:404,statusText:"Offline asset not included"}));return nativeFetch(input,init)};
