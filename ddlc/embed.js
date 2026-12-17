@@ -55,9 +55,9 @@
     <section class="ddlc-gate">
       <div class="ddlc-gate-card">
         <div class="ddlc-gate-kicker">Content warning</div>
-        <h2>Doki Doki Literature Club!</h2>
-        <p>This is a psychological-horror game with disturbing themes, including suicide, self-harm, and graphic imagery. It is not suitable for younger players.</p>
-        <p>The first launch downloads roughly 105 MiB of game and engine files. A stable connection is recommended.</p>
+        <h2>Find The domain and range!</h2>
+        <p>find the domain and range in a graph and in function tables</p>
+        <p>The first launch downloads roughly 105 MiB of the skill and learning files. A stable connection is recommended.</p>
         <button type="button" id="ddlc-start">Load game</button>
         <small>Unofficial Ren’Py browser port. Not affiliated with Team Salvato. Game data is served directly from the original public source repository; this embed does not open that website or create a game iframe.</small>
       </div>
