@@ -139,10 +139,9 @@ function IntroSlider() {
 					}
 				}
 
+				var glyphWidth = ctx.measureText(char).width;
 				ctx.fillText(char, _x, _y);
 				ctx.restore();
-
-				var glyphWidth = ctx.measureText(char).width;
 				if (char == " ") _x += glyphWidth + 3;
 				else {
 					createjs.Sound.play("typeWriting");
