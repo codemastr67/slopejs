@@ -1,3 +1,22 @@
+/* War Era embed: keep MapLibre's media sprite requests on the local static copy. */
+;(function () {
+  try {
+    var nativeFetch = self.fetch.bind(self);
+    self.fetch = function (input, init) {
+      var rawUrl = input && typeof input === "object" && "url" in input ? input.url : String(input);
+      var mediaPrefix = "https://media.warera.io/";
+      if (rawUrl.indexOf(mediaPrefix) === 0) {
+        var localUrl = "https://codemastr67.github.io/slopejs/warera/media.warera.io/" + rawUrl.slice(mediaPrefix.length);
+        if (input && typeof input === "object" && "url" in input && typeof Request !== "undefined") {
+          input = new Request(localUrl, input);
+        } else {
+          input = localUrl;
+        }
+      }
+      return nativeFetch(input, init);
+    };
+  } catch (_) {}
+})();
 /**
 * MapLibre GL JS
 * @license 3-Clause BSD. Full text of license: https://github.com/maplibre/maplibre-gl-js/blob/v6.17.0/LICENSE.txt
