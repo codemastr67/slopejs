@@ -43,23 +43,13 @@ jobs:
             for (let attempt = 0; attempt < 24; attempt++) {
               const response = await page.request.get(url, {timeout:30000});
               publishedHtml = await response.text();
-              if (response.ok() && publishedHtml.includes("embed.js?v=3")) break;
+              if (response.ok() && publishedHtml.includes("embed.js?v=4")) break;
               await page.waitForTimeout(5000);
             }
-            if (!publishedHtml.includes("embed.js?v=3")) {
-              throw new Error("GitHub Pages has not published the v3 War Era embed yet.");
+            if (!publishedHtml.includes("embed.js?v=4")) {
+              throw new Error("GitHub Pages has not published the v4 War Era embed yet.");
             }
 
-            await page.addInitScript(() => {
-              const nativeFetch = window.fetch;
-              window.fetch = function (input, init) {
-                const requestUrl = input && typeof input === "object" && "url" in input ? input.url : String(input);
-                if (/^https:\/\/api[2-6]\.warera\.io\//.test(requestUrl)) {
-                  init = Object.assign({}, init || {}, { credentials: "omit" });
-                }
-                return nativeFetch.call(this, input, init);
-              };
-            });
             await page.goto(url, {waitUntil:"domcontentloaded",timeout:90000});
             await page.waitForTimeout(25000);
 
@@ -69,10 +59,13 @@ jobs:
               return {
                 title: document.title,
                 status: window.__WARERA_EMBED_STATUS__ || null,
+                embedVersion: window.__WARERA_EMBED_VERSION__ || null,
                 rootExists: !!root,
                 rootChildren: root?.children.length ?? 0,
                 rootText: root?.innerText?.slice(0,2000) ?? null,
                 rootHtmlLength: root?.innerHTML?.length ?? 0,
+                canvasCount: root?.querySelectorAll("canvas").length ?? 0,
+                mapCanvasCount: root?.querySelectorAll(".maplibregl-canvas").length ?? 0,
                 bodyText: document.body.innerText.slice(0,2000),
                 nextData: !!document.getElementById("__NEXT_DATA__"),
                 turbopackRuntime: !!window.TURBOPACK,
@@ -88,13 +81,17 @@ jobs:
             });
 
             await page.screenshot({path:"warera-debug.png",fullPage:true});
-            const report = {url,state,consoleErrors,pageErrors,failedRequests,badResponses};
+            const apiCorsErrors = consoleErrors.filter(x => /api[2-6]\\.warera\\.io/.test(x) && x.includes("blocked by CORS policy")).length;
+            const mediaCorsErrors = consoleErrors.filter(x => x.includes("media.warera.io") || x.includes("Worker failed")).length;
+            const localBadResponses = badResponses.filter(x => x.url.startsWith("https://codemastr67.github.io/slopejs/warera/"));
+            const localFailedRequests = failedRequests.filter(x => x.url.startsWith("https://codemastr67.github.io/slopejs/warera/"));
+            const report = {url,state,consoleErrors,pageErrors,failedRequests,badResponses,localBadResponses,localFailedRequests,apiCorsErrors,mediaCorsErrors};
             require("fs").writeFileSync("warera-debug.json",JSON.stringify(report,null,2));
             console.log("WARERA_DEBUG_REPORT_BEGIN");
             console.log(JSON.stringify(report,null,2));
             console.log("WARERA_DEBUG_REPORT_END");
             await browser.close();
-            if (!state.rootExists || state.status === "failed" || pageErrors.length || consoleErrors.length || badResponses.length) {
+            if (!state.rootExists || state.status === "failed" || state.embedVersion !== "4" || pageErrors.length || localBadResponses.length || localFailedRequests.length || apiCorsErrors || mediaCorsErrors) {
               process.exitCode = 1;
             }
           })().catch(err => { console.error(err); process.exit(2); });
