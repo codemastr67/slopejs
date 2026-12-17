@@ -28,7 +28,7 @@ jobs:
               re.compile(r"""https://codemastr67\.github\.io/slopejs/warera/_next/(static/(?:chunks|media)/[^"'\s)]+)"""),
           ]
 
-          queue = list(ROOT.rglob("*.js")) + list(ROOT.rglob("*.css"))
+          queue = list(ROOT.rglob("*.js")) + list(ROOT.rglob("*.mjs")) + list(ROOT.rglob("*.css"))
           scanned = set()
           downloaded = []
           failures = {}
@@ -69,7 +69,7 @@ jobs:
                       dest.write_bytes(blob)
                       downloaded.append((clean, len(blob)))
                       print("DOWNLOADED", clean, len(blob))
-                      if dest.suffix in (".js", ".css"):
+                      if dest.suffix in (".js", ".mjs", ".css"):
                           queue.append(dest)
                   except Exception as exc:
                       failures[clean] = str(exc)
@@ -85,7 +85,7 @@ jobs:
               "sounds/ui/click.wav",
               "sounds/ui/map-click.wav",
           }
-          for source in list(ROOT.rglob("*.js")) + list(ROOT.rglob("*.css")):
+          for source in list(ROOT.rglob("*.js")) + list(ROOT.rglob("*.mjs")) + list(ROOT.rglob("*.css")):
               try:
                   source_text = source.read_bytes().decode("utf-8", "ignore")
               except Exception:
@@ -158,7 +158,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add warera/_next
+          git add warera/_next warera/media.warera.io
           if git diff --cached --quiet; then
             echo "No additional assets were downloaded."
           else
