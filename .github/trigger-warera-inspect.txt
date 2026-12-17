@@ -1,1 +1,1 @@
-Trigger archive inspection workflow.
+Trigger detailed HAR inspection.
