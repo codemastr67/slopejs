@@ -1,1 +1,1 @@
-Retry static War Era frontend extraction after validation fix.
+Retry War Era extraction with optional icon checks fixed.
