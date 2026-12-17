@@ -1,5 +1,5 @@
 Google Sites code embed (script only; direct app mount; no iframe or document replacement):
 
-<script src="https://codemastr67.github.io/slopejs/warera/embed.js?v=2"></script>
+<script src="https://codemastr67.github.io/slopejs/warera/embed.js?v=3"></script>
 
 The loader inserts the captured War Era app root into the current document and loads the frontend assets from this repository. Live API and WebSocket services remain external; see README.md for cross-origin limitations.
