@@ -1,0 +1,39 @@
+name: Inspect Warera ZIP
+
+on:
+  push:
+    paths:
+      - ".github/trigger-warera-inspect.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: List archive contents and inspect launch files
+        run: |
+          python3 - <<'PY'
+          import zipfile, pathlib, re
+          archive = pathlib.Path("app.warera.io.zip")
+          if not archive.exists():
+              raise SystemExit("Archive not found in repository root")
+          with zipfile.ZipFile(archive) as z:
+              infos = sorted(z.infolist(), key=lambda x: x.filename.lower())
+              print("ARCHIVE_ENTRIES", len(infos))
+              print("ARCHIVE_UNCOMPRESSED_BYTES", sum(x.file_size for x in infos))
+              for x in infos:
+                  print(f"{x.file_size:>12}  {x.filename}")
+              candidates = [x for x in infos if pathlib.PurePosixPath(x.filename).name.lower() in ("index.html", "package.json", "manifest.json", "asset-manifest.json", "next.config.js", "next.config.mjs")]
+              for x in candidates[:20]:
+                  if x.file_size <= 200000:
+                      print("\n===== FILE:", x.filename, "=====")
+                      try:
+                          data = z.read(x).decode("utf-8", "replace")
+                          print(data[:12000])
+                      except Exception as e:
+                          print("READ_ERROR", e)
+          PY
