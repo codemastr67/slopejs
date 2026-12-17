@@ -14,26 +14,51 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: List archive contents and inspect launch files
+      - name: Inspect HAR requests and responses
         run: |
           python3 - <<'PY'
-          import zipfile, pathlib, re
-          archive = pathlib.Path("app.warera.io.zip")
-          if not archive.exists():
-              raise SystemExit("Archive not found in repository root")
-          with zipfile.ZipFile(archive) as z:
-              infos = sorted(z.infolist(), key=lambda x: x.filename.lower())
-              print("ARCHIVE_ENTRIES", len(infos))
-              print("ARCHIVE_UNCOMPRESSED_BYTES", sum(x.file_size for x in infos))
-              for x in infos:
-                  print(f"{x.file_size:>12}  {x.filename}")
-              candidates = [x for x in infos if pathlib.PurePosixPath(x.filename).name.lower() in ("index.html", "package.json", "manifest.json", "asset-manifest.json", "next.config.js", "next.config.mjs")]
-              for x in candidates[:20]:
-                  if x.file_size <= 200000:
-                      print("\n===== FILE:", x.filename, "=====")
-                      try:
-                          data = z.read(x).decode("utf-8", "replace")
-                          print(data[:12000])
-                      except Exception as e:
-                          print("READ_ERROR", e)
+          import zipfile, json, collections, pathlib, urllib.parse
+          with zipfile.ZipFile("app.warera.io.zip") as z:
+              har_name = next(n for n in z.namelist() if n.lower().endswith(".har"))
+              raw = z.read(har_name)
+          print("HAR_BYTES", len(raw))
+          har = json.loads(raw)
+          entries = har.get("log", {}).get("entries", [])
+          print("ENTRY_COUNT", len(entries))
+          hosts = collections.Counter()
+          mimes = collections.Counter()
+          statuses = collections.Counter()
+          html = []
+          urls = []
+          apis = []
+          for e in entries:
+              req=e.get("request",{}); resp=e.get("response",{}); c=resp.get("content",{}) or {}
+              url=req.get("url","")
+              p=urllib.parse.urlsplit(url)
+              hosts[p.netloc]+=1
+              mimes[c.get("mimeType","unknown")]+=1
+              statuses[resp.get("status")]+=1
+              size=c.get("size",resp.get("bodySize",0))
+              urls.append((size,resp.get("status"),c.get("mimeType",""),url))
+              if "html" in c.get("mimeType","").lower() or p.path.lower().endswith((".html","/")):
+                  html.append((url, c, resp))
+              if any(s in p.path.lower() for s in ("/api/","graphql","trpc")):
+                  apis.append((req.get("method"),resp.get("status"),url,c.get("mimeType","")))
+          print("\nHOST_COUNTS", hosts.most_common(25))
+          print("\nMIME_COUNTS", mimes.most_common(35))
+          print("\nSTATUS_COUNTS", statuses)
+          print("\nHTML_COUNT",len(html))
+          for url,c,resp in html[:8]:
+              print("\nHTML_URL",url,"STATUS",resp.get("status"),"MIME",c.get("mimeType"),"SIZE",c.get("size"),"ENC",c.get("encoding"))
+              t=c.get("text","")
+              if c.get("encoding")=="base64":
+                  import base64
+                  try:t=base64.b64decode(t).decode("utf-8","replace")
+                  except: t="[binary]"
+              print(str(t)[:4500])
+          print("\nAPI_REQUESTS",len(apis))
+          for a in apis[:60]: print(a)
+          print("\nTOP_RESPONSES")
+          for size,status,mime,url in sorted(urls,reverse=True)[:70]:
+              print(size,status,mime,url)
           PY
