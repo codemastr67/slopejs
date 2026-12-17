@@ -1,2 +1,3 @@
 Trigger recursive browser test for War Era startup.
 Run #2 after removing the duplicate Next asset prefix.
+Run #3 verify v3 and API requests with credentials omitted.
