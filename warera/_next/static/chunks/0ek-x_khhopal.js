@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,275314,(o,t,n)=>{let i="/country/[countryId]";(window.__NEXT_P=window.__NEXT_P||[]).push([i,()=>o.r(396075)]),t.hot&&t.hot.dispose(function(){window.__NEXT_P.push([i])})}]);

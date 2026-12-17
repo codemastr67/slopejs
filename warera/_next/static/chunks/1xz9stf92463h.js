@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,315986,(o,t,i)=>{let e="/user/admin";(window.__NEXT_P=window.__NEXT_P||[]).push([e,()=>o.r(137358)]),t.hot&&t.hot.dispose(function(){window.__NEXT_P.push([e])})},137358,o=>{"use strict";var t=o.i(909797);o.S([t,"default,default"],137358)}]);

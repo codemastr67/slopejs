@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,576983,(o,i,n)=>{let t="/alliance/[allianceId]";(window.__NEXT_P=window.__NEXT_P||[]).push([t,()=>o.r(637620)]),i.hot&&i.hot.dispose(function(){window.__NEXT_P.push([t])})}]);

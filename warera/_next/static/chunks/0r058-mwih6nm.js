@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,984242,(o,t,i)=>{let e="/alliance";(window.__NEXT_P=window.__NEXT_P||[]).push([e,()=>o.r(748676)]),t.hot&&t.hot.dispose(function(){window.__NEXT_P.push([e])})},748676,o=>{"use strict";var t=o.i(637620);o.S([t,"default,default"],748676)}]);

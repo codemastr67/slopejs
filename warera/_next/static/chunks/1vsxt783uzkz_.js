@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,313044,(o,i,t)=>{let d="/user/[userId]/admin";(window.__NEXT_P=window.__NEXT_P||[]).push([d,()=>o.r(909797)]),i.hot&&i.hot.dispose(function(){window.__NEXT_P.push([d])})}]);

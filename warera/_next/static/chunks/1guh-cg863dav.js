@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,925723,(o,t,i)=>{let u="/country";(window.__NEXT_P=window.__NEXT_P||[]).push([u,()=>o.r(868328)]),t.hot&&t.hot.dispose(function(){window.__NEXT_P.push([u])})},868328,o=>{"use strict";var t=o.i(396075);o.S([t,"default,default"],868328)}]);

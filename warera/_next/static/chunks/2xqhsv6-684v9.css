@@ -1,0 +1,18 @@
+@keyframes _95tvfh0{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
+@keyframes _95tvfh2{0%{transform:translate(0)}10%{transform:translate(10px)}20%{transform:translate(-10px)}30%{transform:translate(10px)}40%{transform:translate(-10px)}50%{transform:translate(10px)}60%{transform:translate(-5px)}70%{transform:translate(5px)}80%{transform:translate(-2px)}90%{transform:translate(2px)}to{transform:translate(0)}}
+@keyframes _95tvfh4{0%{opacity:1}to{opacity:0}}
+@keyframes _95tvfh6{0%{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes _95tvfh8{0%{opacity:0;transform:scale(.5)translateY(20px)}to{opacity:1;transform:scale(1)translateY(0)}}
+@keyframes _95tvfha{0%{opacity:0;max-height:0}to{opacity:1;max-height:300px}}
+@keyframes _95tvfhd{0%{filter:brightness();transform:scale(1)}40%{filter:brightness(1.6);transform:scale(1.12)}to{filter:brightness();transform:scale(1)}}
+@keyframes _95tvfhg{0%{transform:translate(0)}to{transform:translate(-50%)}}
+._95tvfh1{will-change:transform;animation:20s linear infinite _95tvfh0}
+._95tvfh3{animation:.8s ease-in-out forwards _95tvfh2}
+._95tvfh5{animation:.2s forwards _95tvfh4}
+._95tvfh7{animation:.3s ease-out forwards _95tvfh6}
+._95tvfh9{animation:.3s ease-out both _95tvfh8}
+._95tvfhb{animation:.4s ease-out forwards _95tvfha;overflow:hidden}
+._95tvfhc{animation:.3s ease-out both _95tvfh6}
+._95tvfhe{will-change:transform, filter;animation:.5s ease-out _95tvfhd}
+._95tvfhf{-webkit-mask-image:linear-gradient(90deg,#0000,#000 12% 88%,#0000);mask-image:linear-gradient(90deg,#0000,#000 12% 88%,#0000)}
+._95tvfhh{will-change:transform;animation:40s linear infinite _95tvfhg}
