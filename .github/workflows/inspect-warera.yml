@@ -14,51 +14,56 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Inspect HAR requests and responses
+      - name: Inspect client asset references and API CORS
         run: |
           python3 - <<'PY'
-          import zipfile, json, collections, pathlib, urllib.parse
+          import zipfile,json,urllib.parse,base64,re
+          from html.parser import HTMLParser
           with zipfile.ZipFile("app.warera.io.zip") as z:
-              har_name = next(n for n in z.namelist() if n.lower().endswith(".har"))
-              raw = z.read(har_name)
-          print("HAR_BYTES", len(raw))
-          har = json.loads(raw)
-          entries = har.get("log", {}).get("entries", [])
-          print("ENTRY_COUNT", len(entries))
-          hosts = collections.Counter()
-          mimes = collections.Counter()
-          statuses = collections.Counter()
-          html = []
-          urls = []
-          apis = []
+              raw=z.read(next(n for n in z.namelist() if n.lower().endswith(".har")))
+          har=json.loads(raw); entries=har["log"]["entries"]
+          class P(HTMLParser):
+              def __init__(self): super().__init__(); self.scripts=[]; self.css=[]; self.inline=[]
+              def handle_starttag(self,t,a):
+                  d=dict(a)
+                  if t=="script":
+                      if d.get("src"): self.scripts.append(d["src"])
+                      else: self.inline.append(d)
+                  if t=="link" and d.get("rel") in ("stylesheet","preload","modulepreload"): self.css.append((d.get("rel"),d.get("as"),d.get("href")))
           for e in entries:
-              req=e.get("request",{}); resp=e.get("response",{}); c=resp.get("content",{}) or {}
-              url=req.get("url","")
-              p=urllib.parse.urlsplit(url)
-              hosts[p.netloc]+=1
-              mimes[c.get("mimeType","unknown")]+=1
-              statuses[resp.get("status")]+=1
-              size=c.get("size",resp.get("bodySize",0))
-              urls.append((size,resp.get("status"),c.get("mimeType",""),url))
-              if "html" in c.get("mimeType","").lower() or p.path.lower().endswith((".html","/")):
-                  html.append((url, c, resp))
-              if any(s in p.path.lower() for s in ("/api/","graphql","trpc")):
-                  apis.append((req.get("method"),resp.get("status"),url,c.get("mimeType","")))
-          print("\nHOST_COUNTS", hosts.most_common(25))
-          print("\nMIME_COUNTS", mimes.most_common(35))
-          print("\nSTATUS_COUNTS", statuses)
-          print("\nHTML_COUNT",len(html))
-          for url,c,resp in html[:8]:
-              print("\nHTML_URL",url,"STATUS",resp.get("status"),"MIME",c.get("mimeType"),"SIZE",c.get("size"),"ENC",c.get("encoding"))
+              if e.get("request",{}).get("url")=="https://app.warera.io/":
+                  c=e["response"].get("content",{}); html=c.get("text","")
+                  break
+          p=P(); p.feed(html)
+          print("SCRIPT_SRC_COUNT",len(p.scripts))
+          for x in p.scripts[:120]: print("SCRIPT",x)
+          print("LINK_COUNT",len(p.css))
+          for x in p.css[:100]: print("LINK",x)
+          print("INLINE_SCRIPT_COUNT",len(p.inline),p.inline[:20])
+          print("\nAPI_CORS_HEADERS")
+          for e in entries:
+              url=e.get("request",{}).get("url","")
+              host=urllib.parse.urlsplit(url).netloc
+              if host in ("api2.warera.io","api.onsleek.ai"):
+                  hs={h.get("name","").lower():h.get("value") for h in e.get("response",{}).get("headers",[])}
+                  print(e.get("request",{}).get("method"),url,"STATUS",e.get("response",{}).get("status"),"ORIGIN",hs.get("access-control-allow-origin"),"HEADERS",hs.get("access-control-allow-headers"),"CREDENTIALS",hs.get("access-control-allow-credentials"))
+          print("\nAPP_HOST_PATHS")
+          for e in entries:
+              url=e.get("request",{}).get("url","")
+              if urllib.parse.urlsplit(url).netloc=="app.warera.io":
+                  print(e.get("response",{}).get("status"),e.get("response",{}).get("content",{}).get("mimeType"),url)
+          print("\nJS_NETWORK_REFERENCES")
+          for e in entries:
+              url=e.get("request",{}).get("url","")
+              c=e.get("response",{}).get("content",{}) or {}
+              if urllib.parse.urlsplit(url).netloc!="app.warera.io" or "javascript" not in c.get("mimeType",""): continue
               t=c.get("text","")
               if c.get("encoding")=="base64":
-                  import base64
                   try:t=base64.b64decode(t).decode("utf-8","replace")
-                  except: t="[binary]"
-              print(str(t)[:4500])
-          print("\nAPI_REQUESTS",len(apis))
-          for a in apis[:60]: print(a)
-          print("\nTOP_RESPONSES")
-          for size,status,mime,url in sorted(urls,reverse=True)[:70]:
-              print(size,status,mime,url)
+                  except:continue
+              if any(k in t for k in ("api2.warera.io","onsleek.ai","WebSocket","wss://","socket.io")):
+                  print("JS_FILE",url)
+                  for k in ("api2.warera.io","onsleek.ai","WebSocket","wss://","socket.io"):
+                      i=t.find(k)
+                      if i>=0: print("MATCH",t[max(0,i-160):i+220])
           PY
