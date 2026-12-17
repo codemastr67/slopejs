@@ -8,7 +8,7 @@ This folder contains the static client resources reconstructed from the HAR insi
 - `embed-code.txt` contains the Google Sites script snippet.
 - `assets-manifest.json` lists every saved resource and its SHA-256.
 
-The embed loader does not fetch `index.html`, call `document.open()`, call `document.write()`, or create an iframe. It inserts the app root into the existing document and loads frontend files from this repository.
+The embed loader does not fetch `index.html`, call `document.open()`, call `document.write()`, or create an iframe. It inserts the app root into the existing document and loads frontend files from this repository. The captured `assetPrefix` is deliberately omitted from `__NEXT_DATA__`; the patched Turbopack runtime already has the correct GitHub Pages chunk base, and setting both prefixes caused malformed double-prefixed lazy-chunk URLs.
 
 ## Backend
 
