@@ -113,6 +113,10 @@ jobs:
               pageUrl: googleSitePage.url(),
               title: await googleSitePage.title().catch(() => null),
               pageText: await googleSitePage.locator("body").innerText({timeout:10000}).catch(() => ""),
+              links: await googleSitePage.locator("a[href]").evaluateAll(nodes => nodes.map(el => ({
+                text:(el.innerText || el.getAttribute("aria-label") || "").trim().slice(0,100),
+                href:el.href
+              })).filter(x => x.href).slice(0,100)),
               frames: await Promise.all(googleSitePage.frames().map(async frame => {
                 try {
                   return await frame.evaluate(() => ({
@@ -163,4 +167,6 @@ jobs:
           path: |
             warera-debug.png
             warera-debug.json
+            google-sites-warera-debug.png
+            google-sites-warera-debug.json
           if-no-files-found: ignore
