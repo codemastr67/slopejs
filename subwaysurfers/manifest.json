@@ -1,0 +1,104 @@
+{
+  "name": "Subway Surfers",
+  "source_repository": "https://github.com/RohanChacko/Subway-Surfers",
+  "source_license": "MIT",
+  "embed_script": "embed.js",
+  "standalone_file": "standalone.html",
+  "google_sites_embed": "google-sites-embed.html",
+  "assets": {
+    "barrier.jpg": {
+      "mime": "image/jpeg",
+      "parts": [
+        "assets/barrier.jpg.part01.txt"
+      ]
+    },
+    "bgmusic.mp3": {
+      "mime": "audio/mpeg",
+      "parts": [
+        "assets/bgmusic.mp3.part01.txt",
+        "assets/bgmusic.mp3.part02.txt"
+      ]
+    },
+    "coin.png": {
+      "mime": "image/png",
+      "parts": [
+        "assets/coin.png.part01.txt"
+      ]
+    },
+    "container.jpeg": {
+      "mime": "image/jpeg",
+      "parts": [
+        "assets/container.jpeg.part01.txt"
+      ]
+    },
+    "container.jpg": {
+      "mime": "image/jpeg",
+      "parts": [
+        "assets/container.jpg.part01.txt"
+      ]
+    },
+    "finish.jpg": {
+      "mime": "image/jpeg",
+      "parts": [
+        "assets/finish.jpg.part01.txt"
+      ]
+    },
+    "flyboost.jpg": {
+      "mime": "image/jpeg",
+      "parts": [
+        "assets/flyboost.jpg.part01.txt"
+      ]
+    },
+    "ground.png": {
+      "mime": "image/png",
+      "parts": [
+        "assets/ground.png.part01.txt",
+        "assets/ground.png.part02.txt",
+        "assets/ground.png.part03.txt",
+        "assets/ground.png.part04.txt"
+      ]
+    },
+    "jumpboost.png": {
+      "mime": "image/png",
+      "parts": [
+        "assets/jumpboost.png.part01.txt"
+      ]
+    },
+    "player.png": {
+      "mime": "image/png",
+      "parts": [
+        "assets/player.png.part01.txt"
+      ]
+    },
+    "police.png": {
+      "mime": "image/png",
+      "parts": [
+        "assets/police.png.part01.txt"
+      ]
+    },
+    "track.jpeg": {
+      "mime": "image/jpeg",
+      "parts": [
+        "assets/track.jpeg.part01.txt"
+      ]
+    },
+    "train.jpg": {
+      "mime": "image/jpeg",
+      "parts": [
+        "assets/train.jpg.part01.txt"
+      ]
+    },
+    "wall.jpg": {
+      "mime": "image/jpeg",
+      "parts": [
+        "assets/wall.jpg.part01.txt"
+      ]
+    }
+  },
+  "notes": [
+    "No iframe or publisher webpage request is used.",
+    "The Google Sites embed fetches only this folder's Base64 asset chunks.",
+    "standalone.html inlines the code and all asset data for offline use.",
+    "Texture assets are converted to Blob URLs before being passed to WebGL."
+  ]
+}
