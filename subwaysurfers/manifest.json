@@ -97,8 +97,8 @@
   },
   "notes": [
     "No iframe or publisher webpage request is used.",
-    "The Google Sites embed fetches only this folder's Base64 asset chunks.",
-    "standalone.html inlines the code and all asset data for offline use.",
-    "Texture assets are converted to Blob URLs before being passed to WebGL."
+    "The embed fetches only the Base64 asset chunks in this folder in codemastr67/slopejs.",
+    "standalone.html is a standalone page entry point and loads the bundled runtime and asset chunks from this repository; it is not an offline single-file package.",
+    "Texture and audio data are decoded into Blob URLs before use."
   ]
 }
