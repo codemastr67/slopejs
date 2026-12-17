@@ -88,17 +88,16 @@ function NothingHappened(){
                 if (char == ".") _x += 3;
                 ctx.save();
                 ctx.fillStyle = "#fff";
-                if (_x > ( self.x + scriptArea)){
+                ctx.font = "25px tbyt";
+                var glyphWidth = ctx.measureText(char).width;
+                if (_x + glyphWidth > (self.x + scriptArea)){
                     _y += 35;
                     _x = self.x + 75;
                     nlFlag = true;
                 }
 
-                ctx.font = "25px tbyt";
                 ctx.fillText(char, _x, _y);
                 ctx.restore();
-
-                var glyphWidth = ctx.measureText(char).width;
                 if (char == ",") { _x += glyphWidth + 2; pause = true; }
                 else if (char == "."){ _x += glyphWidth + 2;
                     createjs.Sound.play("text"); }
