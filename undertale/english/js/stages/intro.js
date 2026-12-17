@@ -180,7 +180,7 @@ function IntroSlider() {
 				setTimeout(function(){ ctx.clearRect(0, 0, canvasWidth, canvasHeight) }, 6 * k);
 				break;
 			case 3:
-				self.printScript("After a long war,", "승기를 잡은 것은 humans들이었다.");
+				self.printScript("After a long war,", "humans emerged victorious.");
 				self.fadeBGIn(images.intro3_ground, 50);
 				setTimeout(function(){ self.fadeSpriteIn(images.intro3_humans) }, 1.5 * k);
 				setTimeout(function(){ self.fadeSpriteIn(images.intro3_monsters) }, 2 * k);
@@ -188,7 +188,7 @@ function IntroSlider() {
 				setTimeout(function(){ ctx.clearRect(self.xScript, self.yScript, 600, 300) }, 6 * k);
 				break;
 			case 4:
-				self.printScript("humans들은 마법 주문을 사용하여", "monsters들을 지하세계에 봉인하였다.");
+				self.printScript("Humans used magic", "to seal monsters underground.");
 				self.fadeBGIn(images.intro4);
 				setTimeout(function(){ ctx.clearRect(0, 0, canvasWidth, canvasHeight) }, 7 * k);
 				break;
