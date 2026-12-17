@@ -43,11 +43,11 @@ jobs:
             for (let attempt = 0; attempt < 24; attempt++) {
               const response = await page.request.get(url, {timeout:30000});
               publishedHtml = await response.text();
-              if (response.ok() && publishedHtml.includes("embed.js?v=4")) break;
+              if (response.ok() && publishedHtml.includes("embed.js?v=5")) break;
               await page.waitForTimeout(5000);
             }
-            if (!publishedHtml.includes("embed.js?v=4")) {
-              throw new Error("GitHub Pages has not published the v4 War Era embed yet.");
+            if (!publishedHtml.includes("embed.js?v=5")) {
+              throw new Error("GitHub Pages has not published the v5 War Era embed yet.");
             }
 
             await page.goto(url, {waitUntil:"domcontentloaded",timeout:90000});
@@ -91,7 +91,7 @@ jobs:
             console.log(JSON.stringify(report,null,2));
             console.log("WARERA_DEBUG_REPORT_END");
             await browser.close();
-            if (!state.rootExists || state.status === "failed" || state.embedVersion !== "4" || pageErrors.length || localBadResponses.length || localFailedRequests.length || apiCorsErrors || mediaCorsErrors) {
+            if (!state.rootExists || state.status === "failed" || state.embedVersion !== "5" || pageErrors.length || localBadResponses.length || localFailedRequests.length || apiCorsErrors || mediaCorsErrors) {
               process.exitCode = 1;
             }
           })().catch(err => { console.error(err); process.exit(2); });
