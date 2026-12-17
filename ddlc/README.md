@@ -12,7 +12,7 @@ This package mounts the Ren'Py browser runtime directly into a normal page or Go
 
 ## Asset loading
 
-The game and engine data are very large, so they are not duplicated in this repository. The runtime loads these **raw files** directly from the source repository:
+The game and engine data are very large, so they are not duplicated in this repository. The runtime loads the JavaScript engine locally, and fetches these large binary data files directly from the source repository:
 
 - `renpy.js`, `renpy.data`, and `renpy.wasm`
 - `game.zip` (about 77.8 MB)

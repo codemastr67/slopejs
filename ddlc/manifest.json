@@ -6,7 +6,7 @@
   "google_sites_embed": "google-sites-embed.html",
   "runtime_files": {
     "renpy-pre.js": "local patched copy; MIT header retained",
-    "renpy.js": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/renpy.js",
+    "renpy.js": "local copy hosted in this package",
     "renpy.data": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/renpy.data",
     "renpy.wasm": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/renpy.wasm",
     "game.zip": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/game.zip",
@@ -16,6 +16,7 @@
     "Direct canvas mounting; no iframe and no publisher webpage is opened.",
     "Large game and engine binaries are fetched as raw files from the source repository instead of being duplicated into slopejs.",
     "First launch downloads approximately 105 MiB.",
-    "The source repository must remain public and retain the referenced files."
+    "The source repository must remain public and retain the referenced files.",
+    "The Ren'Py JavaScript runtime is served from this package itself to avoid cross-origin script-loading failures."
   ]
 }

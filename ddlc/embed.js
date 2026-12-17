@@ -100,8 +100,7 @@
     pre.src = folder + "renpy-pre.js";
     pre.onload = function () {
       const runtime = document.createElement("script");
-      runtime.src = source + "renpy.js";
-      runtime.crossOrigin = "anonymous";
+      runtime.src = folder + "renpy.js";
       runtime.onerror = function () {
         const box = root.querySelector("#statusTextDiv");
         if (box) box.textContent = "Could not load the Ren’Py runtime. Check the source repository and network connection.";
