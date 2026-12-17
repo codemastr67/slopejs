@@ -9,6 +9,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: warera-static-assets
+  cancel-in-progress: false
+
 jobs:
   fetch:
     runs-on: ubuntu-latest
@@ -158,7 +162,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add warera/_next warera/media.warera.io
+          git fetch origin main
+          git pull --rebase origin main
+          git add warera/_next warera/media.warera.io warera/maplibre-gl-worker.mjs
           if git diff --cached --quiet; then
             echo "No additional assets were downloaded."
           else
