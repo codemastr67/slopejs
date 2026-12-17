@@ -172,7 +172,7 @@ jobs:
           print("SAVED_BYTES", total_bytes)
           print("MIME_TYPES", dict(mime_counts))
           print("INDEX_BYTES", (ROOT / "index.html").stat().st_size)
-          print("INDEX_BASE_TAG", '<base href="' + BASE + '">' in (ROOT / "index.html"))
+          print("INDEX_BASE_TAG", '<base href="' + BASE + '">' in (ROOT / "index.html").read_text("utf-8"))
           PY
       - name: Validate local references and commit
         run: |
