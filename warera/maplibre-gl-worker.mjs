@@ -5,8 +5,14 @@
     self.fetch = function (input, init) {
       var rawUrl = input && typeof input === "object" && "url" in input ? input.url : String(input);
       var mediaPrefix = "https://media.warera.io/";
+      var fontPrefix = "https://codemastr67.github.io/font/pbf/";
+      var localUrl = null;
       if (rawUrl.indexOf(mediaPrefix) === 0) {
-        var localUrl = "https://codemastr67.github.io/slopejs/warera/media.warera.io/" + rawUrl.slice(mediaPrefix.length);
+        localUrl = "https://codemastr67.github.io/slopejs/warera/media.warera.io/" + rawUrl.slice(mediaPrefix.length);
+      } else if (rawUrl.indexOf(fontPrefix) === 0) {
+        localUrl = "https://codemastr67.github.io/slopejs/warera/font/pbf/" + rawUrl.slice(fontPrefix.length);
+      }
+      if (localUrl) {
         if (input && typeof input === "object" && "url" in input && typeof Request !== "undefined") {
           input = new Request(localUrl, input);
         } else {
