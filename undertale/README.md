@@ -1,12 +1,11 @@
-# Undertale / Underfell embed wrappers
+# Undertale Google Sites embed
 
-These are no-iframe HTML wrappers for the two canvas games in [lelode/lelode.github.io](https://github.com/lelode/lelode.github.io).
+Paste the contents of [google-sites-embed.html](google-sites-embed.html) into Google Sites → Insert → Embed → Embed code.
 
-- `index.html` loads the Undertale game.
-- `underfell.html` loads the Underfell variant.
+This is a direct canvas/script embed: no iframe tag and no link to the original site's HTML page.
 
-The wrappers load the original JavaScript, CSS, fonts, images, and sounds directly as static files from the source repository's `master` branch. They do not embed or navigate to the source site's HTML pages.
+The embed loads the game's original JavaScript, fonts, graphics, and audio files from the public source repository. It includes two compatibility fixes:
+- Calls the original startup routine directly, because an embed snippet can be evaluated after its document's `load` event.
+- Fixes the source image preload callback so the game waits for actual image load events instead of marking images loaded immediately.
 
-For Google Sites, paste the contents of the relevant HTML file into **Embed → Embed code**. No iframe tag is included in either file.
-
-Note: this keeps the original code and binary assets hosted by the source repository rather than duplicating them into this repository.
+The source game assets remain hosted by the original repository. The original source repository's redistribution license was not established.
