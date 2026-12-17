@@ -1,11 +1,19 @@
 # Undertale Google Sites embed
 
-Paste the contents of [google-sites-embed.html](google-sites-embed.html) into Google Sites → Insert → Embed → Embed code.
+Paste the complete contents of [google-sites-embed.html](google-sites-embed.html) into Google Sites → Insert → Embed → Embed code, then click Next and Insert.
 
-This is a direct canvas/script embed: no iframe tag and no link to the original site's HTML page.
+This is a direct HTML/canvas/script embed. It contains no iframe tag and does not navigate to or embed the original site's HTML page.
 
-The embed loads the game's original JavaScript, fonts, graphics, and audio files from the public source repository. It includes two compatibility fixes:
-- Calls the original startup routine directly, because an embed snippet can be evaluated after its document's `load` event.
-- Fixes the source image preload callback so the game waits for actual image load events instead of marking images loaded immediately.
+## Hosting
 
-The source game assets remain hosted by the original repository. The original source repository's redistribution license was not established.
+JavaScript, fonts, and game graphics are requested from jsDelivr's GitHub CDN using the source repository's public `master` branch. This avoids using GitHub's raw text endpoints for JavaScript and CSS, which can be blocked by strict MIME-type checking.
+
+## Compatibility changes
+
+- Loads the game's JavaScript sequentially from jsDelivr.
+- Starts the game directly instead of relying on the original page's `window.onload` and cookie branch.
+- Fixes the source image preloader's immediately-called `onload` assignment.
+- Skips audio initialization in the embed build so audio loading does not block startup.
+- Keeps a visible status banner and reports script/image failures.
+
+The actual game logic and original assets remain in the upstream repository. This embed has been statically checked against the upstream file tree, but still needs a live Google Sites preview test to confirm that Google's embed sandbox and the viewer's network allow the CDN requests.
