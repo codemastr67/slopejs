@@ -1,0 +1,1 @@
+self.__SSG_MANIFEST=new Set(["\u002Fdev\u002FappIcon","\u002Fdev\u002FappIconPresets","\u002Fdev\u002Flogo","\u002Fdev\u002FlogoNext","\u002Fdev\u002FlogoV4","\u002Fdev\u002FlogoV4Compare","\u002Fpalette"]);self.__SSG_MANIFEST_CB&&self.__SSG_MANIFEST_CB()

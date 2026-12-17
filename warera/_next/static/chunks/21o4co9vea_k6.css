@@ -1,0 +1,31 @@
+@keyframes _1whva30{0%{opacity:0;animation-timing-function:cubic-bezier(.3,.7,.4,1);transform:translateY(1.4em)scale(.6)}7%{opacity:1;animation-timing-function:ease-in-out;transform:translateY(-.15em)scale(1.08)}13%{opacity:1;transform:translateY(0)scale(1)}92%{opacity:1;animation-timing-function:ease-in;transform:translateY(0)scale(1)}to{opacity:0;transform:translateY(-.6em)scale(1)}}
+@keyframes _1whva31{0%{opacity:0}6%{opacity:1}94%{opacity:1}to{opacity:0}}
+._1whva32{font-size:var(--vmcozn101);white-space:nowrap;pointer-events:none;contain:layout style size;position:absolute;bottom:calc(100% + 4px);left:0;right:0}
+._1whva33{will-change:transform;transition:transform .38s cubic-bezier(.4,0,.2,1),opacity .38s ease-out;display:flex;position:absolute;bottom:0;left:0;right:0}
+._1whva34{justify-content:flex-start}
+._1whva35{justify-content:center}
+._1whva36{justify-content:flex-end}
+._1whva37{transform-origin:0 100%}
+._1whva38{transform-origin:bottom}
+._1whva39{transform-origin:100% 100%}
+._1whva3a{align-items:center;gap:var(--vmcozn114);padding:var(--vmcozn12h) 1.4em;background:linear-gradient(90deg, transparent, var(--vmcozny7) 24%, var(--vmcozny7) 76%, transparent);animation:2.9s linear both _1whva30;display:flex}
+@media (prefers-reduced-motion:reduce){._1whva33{transition:opacity .24s ease-out}._1whva3a{animation-name:_1whva31}}
+@keyframes curhja0{0%{opacity:.4}to{opacity:1}}
+.curhja1{pointer-events:none;contain:layout style;align-items:center;transition:opacity .14s ease-out,transform .16s cubic-bezier(.3,.7,.4,1.4);display:flex;position:absolute;top:0;left:50%}
+.curhja2{opacity:0;transform:translate(-50%,-50%)scale(.5)}
+.curhja3{opacity:1;overflow:hidden;transform:translate(-50%,-50%)scale(.92)}
+.curhja4{opacity:1;transform:translate(-50%,-50%)scale(1)}
+.curhja5{transform-origin:0;background:#ffffff4d;transition-timing-function:linear;position:absolute;inset:0}
+.curhja6{transform:scaleX(0)}
+.curhja7{transition-property:transform;transform:scaleX(1)}
+.curhja8{opacity:0;transform:scaleX(1)}
+.curhja9{position:relative}
+.curhjaa{border-radius:50%;flex-shrink:0;width:5px;height:5px}
+.curhjab{opacity:.5;background:currentColor}
+.curhjac{opacity:.5;background:currentColor}
+.curhjad{background:var(--vmcozn1u);animation:.5s ease-in-out infinite alternate curhja0}
+.curhjae{font-variant-numeric:tabular-nums}
+.curhjaf{display:none}
+.curhjag{display:none}
+.curhjah{margin-left:var(--vmcozn12h);display:inline-block}
+@media (prefers-reduced-motion:reduce){.curhjad{animation:none}}

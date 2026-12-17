@@ -1,0 +1,14 @@
+.ahvacn0,.ahvacn0 *{corner-shape:round}
+.ahvacn1{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.ahvacn2.ahvacn2{transition:transform .32s cubic-bezier(.22,2.2,.4,1),background-color .15s,border-color .15s,outline-color .15s,box-shadow .15s,color .15s,opacity .15s}
+.ahvacn2.ahvacn2:active{transition:transform 70ms cubic-bezier(.3,.8,.4,1);transform:translateY(2px)}
+.ahvacn3.ahvacn3:active{transform:translateY(3px)}
+.ahvacn4{cursor:pointer;-webkit-user-select:none;user-select:none}
+.ahvacn5{opacity:.5;pointer-events:none;cursor:not-allowed}
+.ahvacn7{--ahvacn6:var(--app-title-tracking,-.04em);font-family:var(--vmcoznyr);font-weight:var(--app-title-font-weight,600);letter-spacing:var(--ahvacn6,var(--app-font-tracking,0em))}
+.ahvacn8{text-transform:uppercase;letter-spacing:calc(.06em + var(--ahvacn6,var(--app-font-tracking,0em)));font-stretch:95%}
+.ahvacn9{text-transform:none;letter-spacing:var(--ahvacn6,var(--app-font-tracking,0em));font-stretch:100%}
+.ahvacna{cursor:pointer;-webkit-user-select:text;user-select:text;text-decoration:none!important}
+.ahvacna:active{background:var(--vmcoznwp);text-decoration:underline}
+:where(.ahvacnb) div{display:inline}
+@media (prefers-reduced-motion:reduce){.ahvacn2.ahvacn2{transition:opacity .1s}.ahvacn2.ahvacn2:active{opacity:.7;transform:none}}

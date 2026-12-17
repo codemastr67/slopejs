@@ -1,0 +1,3 @@
+._8qxi6p0{--wa-face-bracket-now:var(--wa-face-bracket)}
+:where(html:not([data-touch])) ._8qxi6p0:hover,:where(html[data-touch]) ._8qxi6p0:active,._8qxi6p0:active{--wa-face-bracket-now:var(--wa-face-bracket-lit)}
+._8qxi6p0:before{content:"";z-index:0;pointer-events:none;border-radius:inherit;background:var(--wa-face-decor,none);-webkit-mask:var(--wa-face-decor-mask,none);-webkit-mask:var(--wa-face-decor-mask,none);mask:var(--wa-face-decor-mask,none);position:absolute;inset:0}

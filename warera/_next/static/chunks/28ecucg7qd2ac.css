@@ -1,0 +1,5 @@
+@keyframes _13zr3840{0%{background-position:-200% 0}to{background-position:200% 0}}
+._13zr3841{background-image:linear-gradient(90deg, var(--vmcoznwo) 0%, var(--vmcoznwp) 50%, var(--vmcoznwo) 100%);background-size:200% 100%;animation:1.2s ease-in-out infinite _13zr3840;display:inline-block}
+@keyframes d0obd80{0%{opacity:1;transform:skew(-25deg)translate(0)}10%{opacity:1;transform:skew(-25deg)translate(400%)}10.01%{opacity:0;transform:skew(-25deg)translate(0)}to{opacity:0;transform:skew(-25deg)translate(0)}}
+.d0obd81{z-index:2;background:linear-gradient(90deg,#fff0 0%,#ffffff12 100%);width:50%;height:100%;animation-name:d0obd80;animation-timing-function:ease-out;animation-iteration-count:infinite;position:absolute;top:0;left:-75%}
+@media (prefers-reduced-motion:reduce){.d0obd81{animation:none}}

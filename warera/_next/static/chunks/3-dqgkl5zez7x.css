@@ -1,0 +1,4 @@
+@keyframes _1s1agpi0{0%{opacity:0;transform:translateY(-64px)}to{opacity:1;transform:translateY(0)}}
+@keyframes _1s1agpi1{0%{opacity:1;transform:translateY(0)}to{opacity:0;transform:translateY(-64px)}}
+._1s1agpi2{will-change:transform, opacity;animation:.2s ease-out forwards _1s1agpi0}
+._1s1agpi3{will-change:transform, opacity;pointer-events:none;animation:.2s ease-in forwards _1s1agpi1}

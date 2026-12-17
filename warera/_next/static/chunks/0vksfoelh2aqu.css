@@ -1,0 +1,7 @@
+@keyframes autem10{0%,35%{background-color:color-mix(in srgb, var(--vmcoznox) 10%, transparent)}to{background-color:#0000}}
+.autem11{animation:2.4s ease-out autem10}
+.autem12{isolation:isolate;position:relative}
+.autem12:before{content:"";inset:var(--ping-inset,0);z-index:-1;pointer-events:none;background:linear-gradient(90deg, color-mix(in srgb, var(--vmcozna2) 14%, transparent), color-mix(in srgb, var(--vmcozna2) 4%, transparent));box-shadow:inset 2px 0 0 var(--vmcozna2);position:absolute}
+.autem13{pointer-events:none;background:linear-gradient(90deg, color-mix(in srgb, var(--vmcozna2) 14%, transparent), color-mix(in srgb, var(--vmcozna2) 4%, transparent));box-shadow:inset 2px 0 0 var(--vmcozna2);position:absolute;top:0;left:0;right:0}
+:has([data-thread-open])>.autem13{display:none}
+@media (prefers-reduced-motion:reduce){.autem11{animation-duration:1.2s}}

@@ -1,0 +1,6 @@
+@keyframes m8glzh0{0%{opacity:1;transform:scale(.6)}to{opacity:0;transform:scale(3.5)}}
+@keyframes m8glzh1{0%{opacity:0;scale:.5}to{opacity:1;scale:1}}
+.m8glzh2{will-change:transform, opacity;animation-name:m8glzh1;animation-duration:.18s;animation-timing-function:ease-out;animation-fill-mode:both}
+.m8glzh3:before{content:"";border:1px solid var(--vmcozn1y);transform-origin:50%;pointer-events:none;border-radius:50%;animation:4s ease-out infinite m8glzh0;position:absolute;inset:0}
+.m8glzh3:after{content:"";border:1px solid var(--vmcozn1y);transform-origin:50%;pointer-events:none;border-radius:50%;animation:4s ease-out 1s infinite m8glzh0;position:absolute;inset:0}
+@media (prefers-reduced-motion:reduce){.m8glzh2{animation:none}}

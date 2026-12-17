@@ -1,0 +1,11 @@
+@keyframes _5hjs9w0{0%{opacity:0}to{opacity:1}}
+._5hjs9w1{z-index:var(--vmcozn16t)}
+._5hjs9w2{contain:layout style paint;background:var(--vmcozny6);box-shadow:var(--vmcoznzt);border-radius:var(--vmcoznz3);will-change:opacity;animation:.15s ease-out forwards _5hjs9w0}
+@keyframes _1dyd4sq0{0%{opacity:0;transform:scale(.5)}to{opacity:1;transform:scale(1)}}
+@keyframes _1dyd4sq1{0%{stroke-dashoffset:43.98px}to{stroke-dashoffset:0}}
+._1dyd4sq2{will-change:transform, opacity;transform-origin:bottom;animation-name:_1dyd4sq0;animation-duration:.2s;animation-timing-function:ease-out;animation-fill-mode:both}
+._1dyd4sq3{will-change:transform, opacity;transform-origin:top;animation-name:_1dyd4sq0;animation-duration:.2s;animation-timing-function:ease-out;animation-fill-mode:both}
+._1dyd4sq4{display:block;transform:rotate(-90deg)}
+._1dyd4sq5{fill:none;stroke:currentColor;opacity:.25}
+._1dyd4sq6{fill:none;stroke:var(--vmcoznp1);stroke-linecap:round;stroke-dasharray:43.98;will-change:stroke-dashoffset;animation-name:_1dyd4sq1;animation-duration:.3s;animation-timing-function:linear;animation-fill-mode:forwards}
+@media (prefers-reduced-motion:reduce){._1dyd4sq2,._1dyd4sq3{animation:none}._1dyd4sq6{stroke-dashoffset:0;animation:none}}

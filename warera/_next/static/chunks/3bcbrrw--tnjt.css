@@ -1,0 +1,6 @@
+._161y9c90 button{border-radius:0}
+._161y9c90>button:first-child,._161y9c90>:first-child button{border-top-left-radius:var(--vmcoznz2);border-bottom-left-radius:var(--vmcoznz2)}
+._161y9c90>button:last-child,._161y9c90>:last-child button{border-top-right-radius:var(--vmcoznz2);border-bottom-right-radius:var(--vmcoznz2)}
+._161y9c91 button{border-radius:0}
+._161y9c91>button:first-child,._161y9c91>:first-child button{border-top-left-radius:var(--vmcoznz2);border-top-right-radius:var(--vmcoznz2)}
+._161y9c91>button:last-child,._161y9c91>:last-child button{border-bottom-left-radius:var(--vmcoznz2);border-bottom-right-radius:var(--vmcoznz2)}

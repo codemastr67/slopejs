@@ -1,0 +1,5 @@
+Google Sites code embed (no manually written iframe):
+
+<script src="https://codemastr67.github.io/slopejs/warera/embed.js"></script>
+
+Important: the frontend assets are local, but War Era's live API responds with Access-Control-Allow-Origin: https://app.warera.io and credentials enabled. Google Sites/GitHub Pages have a different origin, so login, map data, and live features require an authorized reverse proxy or an origin War Era allows.

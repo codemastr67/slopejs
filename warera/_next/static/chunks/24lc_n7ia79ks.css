@@ -1,0 +1,14 @@
+html[data-app]{--app-safe-top:env(safe-area-inset-top,0px);--app-safe-bottom:env(safe-area-inset-bottom,0px)}
+html[data-app=ios]{--app-safe-top:max(min(env(safe-area-inset-top,0px), 50px), calc(env(safe-area-inset-top,0px) - 10px));--app-safe-bottom:min(env(safe-area-inset-bottom,0px), 12px)}
+html[data-app=android]{--app-safe-top:max(calc(env(safe-area-inset-top,0px) - 10px), calc(env(safe-area-inset-top,0px) * .8))}
+html{-webkit-user-select:none;user-select:none;--lightningcss-light: ;--lightningcss-dark:initial;color-scheme:dark}
+a{-webkit-touch-callout:none}
+img{-webkit-touch-callout:none}
+::selection{background-color:var(--vmcoznv);color:var(--vmcozn15)}
+input,textarea,[contenteditable]{caret-color:var(--vmcozny2)}
+html,body,#__next{background-color:var(--vmcoznyn);min-height:100%}
+html[data-native-map],html[data-native-map] body,html[data-native-map] #__next{background-color:#0000!important}
+.markdown a{color:var(--vmcozn15);font-weight:var(--vmcoznyx);text-decoration:underline}
+document{overflow:hidden}
+@media (prefers-color-scheme:dark){html,body,#__next{background-color:var(--vmcoznyn)}}
+@media (prefers-color-scheme:light){html,body,#__next{background-color:var(--vmcoznyn)}}

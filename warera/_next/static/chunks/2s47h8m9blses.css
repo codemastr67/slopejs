@@ -1,0 +1,6 @@
+.cwqo1v1{background:var(--gradient-border)}
+.cwqo1v1:after{content:"";border-radius:inherit;background:var(--gradient-border-hover);opacity:0;transition:opacity .4s cubic-bezier(.4,0,.2,1);position:absolute;inset:0}
+:where(html:not([data-touch])) .cwqo1v0:hover .cwqo1v1:after,:where(html[data-touch]) .cwqo1v0:active .cwqo1v1:after{opacity:1;transition:opacity .25s cubic-bezier(.4,0,.2,1)}
+.cwqo1v2{isolation:isolate;background:var(--gradient-border-fill) padding-box, var(--gradient-border) border-box;border:1px solid #0000}
+.cwqo1v2:before{content:"";z-index:-1;inset:-1px -1px calc(-1 * var(--gradient-border-bottom,1px));border-style:solid;border-color:#0000;border-width:1px 1px var(--gradient-border-bottom,1px);border-radius:inherit;background:var(--gradient-border-fill) padding-box, var(--gradient-border-hover) border-box;opacity:0;pointer-events:none;transition:opacity .4s cubic-bezier(.4,0,.2,1);position:absolute}
+:where(html:not([data-touch])) .cwqo1v2:hover:before,:where(html[data-touch]) .cwqo1v2:active:before{opacity:1;transition:opacity .25s cubic-bezier(.4,0,.2,1)}

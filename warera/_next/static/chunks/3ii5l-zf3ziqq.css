@@ -1,0 +1,13 @@
+@keyframes cx9bm68{0%{opacity:0;transform:rotate(6deg)scale(1.5)}70%{opacity:.9;transform:rotate(6deg)scale(.97)}to{opacity:.85;transform:rotate(6deg)scale(1)}}
+@keyframes cx9bm6a{0%{transform:rotate(0)}to{transform:rotate(360deg)}}
+.cx9bm60{isolation:isolate;border-radius:var(--vmcoznz3);background:linear-gradient(135deg, var(--vmcoznpc), var(--vmcoznpg));box-shadow:0 18px 40px -16px var(--vmcoznxz), inset 0 1px 0 var(--vmcoznwr);position:relative;overflow:hidden}
+.cx9bm61{z-index:-1;pointer-events:none;opacity:.55;background:repeating-radial-gradient(circle at 88% 42%, color-mix(in srgb, var(--vmcoznj) 14%, transparent) 0 1px, transparent 1px 7px), repeating-linear-gradient(-45deg, var(--vmcoznwo) 0 1px, transparent 1px 9px);position:absolute;inset:0;-webkit-mask-image:linear-gradient(#000 40%,#0000 100%);mask-image:linear-gradient(#000 40%,#0000 100%)}
+.cx9bm62{background:linear-gradient(90deg, var(--vmcoznv), var(--vmcoznr) 60%, var(--vmcoznv));border-bottom:1px solid var(--vmcoznn);text-transform:uppercase;letter-spacing:.14em}
+.cx9bm63{border-radius:var(--vmcoznz2);border:1px solid var(--vmcoznp3);background:var(--vmcoznxn);flex-shrink:0;padding:4px;position:relative}
+.cx9bm64{text-transform:uppercase;letter-spacing:.12em;color:var(--vmcozny4);font-size:10px;line-height:1.2}
+.cx9bm65{letter-spacing:.08em;font-family:JetBrains Mono,Roboto Mono,Ubuntu Mono,ui-monospace,monospace}
+.cx9bm66{letter-spacing:.16em;white-space:pre;color:var(--vmcozny3);background:var(--vmcoznxn);border-top:1px dashed var(--vmcoznp5);font-family:JetBrains Mono,Roboto Mono,Ubuntu Mono,ui-monospace,monospace;font-size:11px;line-height:1.55;overflow:hidden}
+.cx9bm67{border-bottom:1px solid var(--vmcoznp1);white-space:nowrap;text-overflow:ellipsis;min-height:22px;font-style:italic;overflow:hidden;transform:skew(-8deg)}
+.cx9bm69{aspect-ratio:164/86;width:128px;color:var(--vmcoznf);opacity:.85;pointer-events:none;font-family:JetBrains Mono,Roboto Mono,Ubuntu Mono,ui-monospace,monospace;animation:.35s cubic-bezier(.3,0,.2,1) both cx9bm68;position:absolute;bottom:12px;right:20px;transform:rotate(6deg)}
+.cx9bm6b{border:1px solid var(--vmcoznwz);background:conic-gradient(from 0deg, var(--vmcoznf), var(--vmcozn9u), var(--vmcoznqa), var(--vmcoznf));opacity:.8;mix-blend-mode:screen;border-radius:50%;width:24px;height:24px;animation:6s linear infinite cx9bm6a;position:absolute;bottom:-6px;right:-6px}
+@media (prefers-reduced-motion:reduce){.cx9bm69,.cx9bm6b{animation:none}}
