@@ -6,29 +6,42 @@
   <title>Undertale</title>
   <base href="https://raw.githubusercontent.com/lelode/lelode.github.io/master/">
   <link rel="stylesheet" href="css/index.css">
-  <style>
-    html, body { width:100%; height:100%; min-height:100%; margin:0; padding:0; overflow:hidden; background:#000; }
-    #game_container { height:100%; }
-  </style>
 </head>
 <body oncontextmenu="return false">
   <div id="game_container">
-    <p>container</p>
-    <div>tbyt</div>
-    <div>tbytB</div>
-    <div>phorfeit</div>
+    <p>container</p><div>tbyt</div><div>tbytB</div><div>phorfeit</div>
     <div id="loading">loading...</div>
   </div>
   <canvas id="game" width="635" height="480"></canvas>
-
   <script src="js/core/preloadjs-0.6.2.min.js"></script>
   <script src="js/core/soundjs-0.6.2.min.js"></script>
   <script src="js/config/preload.js"></script>
+  <script>
+    // Fix the source loader's immediate call to onAssetLoaded().
+    addAsset = function(name, src) {
+      assetsLeft++;
+      images[name] = new Image();
+      images[name].onload = function() { onAssetLoaded(name); };
+      images[name].onerror = function() {
+        console.error("Undertale asset failed to load:", src);
+        onAssetLoaded(name);
+      };
+      images[name].src = new URL(src, "https://raw.githubusercontent.com/lelode/lelode.github.io/master/").href;
+    };
+  </script>
   <script src="js/config/classes.js"></script>
   <script src="js/main.js"></script>
   <script src="js/stages/intro.js"></script>
   <script src="js/stages/venture.js"></script>
   <script src="js/stages/battle.js"></script>
   <script src="js/stages/ending.js"></script>
+  <script>
+    // Start immediately; an embed can be inserted after window.onload already fired.
+    (function() {
+      var start = window.onload;
+      window.onload = null;
+      if (typeof start === "function") start.call(window);
+    })();
+  </script>
 </body>
 </html>
