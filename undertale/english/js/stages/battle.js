@@ -65,7 +65,7 @@ function floweyScriptBattle(){
             }, 100);
             setTimeout(function() {
                 battleInterface.flowey.talk({emote: "calm",
-                    s1:"Your SOUL is very weak right now.", s2:"만약 어떤 monsters이 너한테 해코지라도 했다간,", s3:"you might not survive."})}, 2 * k); break;
+                    s1:"Your SOUL is very weak right now.", s2:"If a monster were to hurt you,", s3:"you might not survive."})}, 2 * k); break;
         case 4:
             battleInterface.flowey.talk({emote: "smile", s1:"But if you raise your LV,", s2:"you can become stronger!"}); break;
         case 5: battleInterface.flowey.talk({pauseInterval: 1.5 * k, s1:"You know what LV means, right?", s2:"It's short for LOVE."}); break;
@@ -271,7 +271,7 @@ function floweyScriptBattle(){
                 s1:"You can't fight back when attacked,",s2:"you can't run away,"});
             setTimeout(function(){ battleInterface.flowey.talk({appending:true, talkSpeed: 70, lingering:true, pauseInterval: 200,
                 s3:"and you can't ask a friend for help..."})}, 4*k); break;
-        case 89: battleInterface.flowey.talk({lingering:true, pauseInterval:200, s1:"저 monsters들이 있는 곳에 발을  내딛는 순간..."}); break;
+        case 89: battleInterface.flowey.talk({lingering:true, pauseInterval:200, s1:"The moment you step into the monsters' territory..."}); break;
         case 90: battleInterface.flowey.talk({ableInput:false, lingering:true, pauseInterval:200, s1:"You..."});
             setTimeout(function(){ battleInterface.flowey.talk({ableInput:false, appending:true, lingering:true, pauseInterval:200,
                 s2:"you won't be able to do anything..."})},2*k);
