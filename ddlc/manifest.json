@@ -1,0 +1,21 @@
+{
+  "name": "Doki Doki Literature Club! (Ren’Py web port)",
+  "source_repository": "https://github.com/EmeraldGreenR/EmeraldGreenR.github.io",
+  "embed_script": "embed.js",
+  "standalone_file": "standalone.html",
+  "google_sites_embed": "google-sites-embed.html",
+  "runtime_files": {
+    "renpy-pre.js": "local patched copy; MIT header retained",
+    "renpy.js": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/renpy.js",
+    "renpy.data": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/renpy.data",
+    "renpy.wasm": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/renpy.wasm",
+    "game.zip": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/game.zip",
+    "web-presplash.jpg": "https://raw.githubusercontent.com/EmeraldGreenR/EmeraldGreenR.github.io/main/web-presplash.jpg"
+  },
+  "notes": [
+    "Direct canvas mounting; no iframe and no publisher webpage is opened.",
+    "Large game and engine binaries are fetched as raw files from the source repository instead of being duplicated into slopejs.",
+    "First launch downloads approximately 105 MiB.",
+    "The source repository must remain public and retain the referenced files."
+  ]
+}
