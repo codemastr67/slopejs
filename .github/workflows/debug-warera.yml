@@ -90,6 +90,64 @@ jobs:
             console.log("WARERA_DEBUG_REPORT_BEGIN");
             console.log(JSON.stringify(report,null,2));
             console.log("WARERA_DEBUG_REPORT_END");
+            // Test the published Google Sites page too. Google Sites runs custom-code embeds in
+            // platform-managed frames, so the standalone GitHub Pages test is not sufficient.
+            const googleSitePage = await browser.newPage({viewport:{width:1365,height:900}});
+            const googleSiteConsole = [];
+            const googleSiteErrors = [];
+            const googleSiteFailed = [];
+            const googleSiteBad = [];
+            googleSitePage.on("console", msg => { if (msg.type() === "error") googleSiteConsole.push(msg.text()); });
+            googleSitePage.on("pageerror", err => googleSiteErrors.push(err.stack || err.message));
+            googleSitePage.on("requestfailed", req => googleSiteFailed.push({url:req.url(),error:req.failure()?.errorText}));
+            googleSitePage.on("response", res => { if (res.status() >= 400) googleSiteBad.push({status:res.status(),url:res.url()}); });
+            let googleSiteNavigationError = null;
+            try {
+              await googleSitePage.goto("https://sites.google.com/view/aaminusplus", {waitUntil:"domcontentloaded",timeout:90000});
+              await googleSitePage.waitForTimeout(30000);
+            } catch (e) {
+              googleSiteNavigationError = e.message;
+            }
+            const googleSiteState = {
+              navigationError: googleSiteNavigationError,
+              pageUrl: googleSitePage.url(),
+              title: await googleSitePage.title().catch(() => null),
+              pageText: await googleSitePage.locator("body").innerText({timeout:10000}).catch(() => ""),
+              frames: await Promise.all(googleSitePage.frames().map(async frame => {
+                try {
+                  return await frame.evaluate(() => ({
+                    url: location.href,
+                    origin: location.origin,
+                    title: document.title,
+                    text: document.body?.innerText?.slice(0,1800) || "",
+                    scripts: [...document.scripts].map(s => s.src).filter(Boolean).slice(0,30),
+                    wareraHost: !!document.querySelector("#warera-embed-host"),
+                    wareraVersion: window.__WARERA_EMBED_VERSION__ || null,
+                    wareraStatus: window.__WARERA_EMBED_STATUS__ || null,
+                    nextRoot: !!document.querySelector("#warera-embed-host #__next"),
+                    canvases: document.querySelectorAll("#warera-embed-host canvas").length
+                  }));
+                } catch (e) {
+                  return {url:frame.url(),evaluationError:e.message};
+                }
+              })),
+              iframeElements: await googleSitePage.locator("iframe").evaluateAll(nodes => nodes.map(el => ({
+                src:el.src || null,
+                title:el.title || null,
+                sandbox:el.getAttribute("sandbox"),
+                hasSrcdoc:!!el.getAttribute("srcdoc"),
+                dataCode:!!el.getAttribute("data-code")
+              }))),
+              consoleErrors:googleSiteConsole,
+              pageErrors:googleSiteErrors,
+              failedRequests:googleSiteFailed,
+              badResponses:googleSiteBad
+            };
+            await googleSitePage.screenshot({path:"google-sites-warera-debug.png",fullPage:true}).catch(() => {});
+            require("fs").writeFileSync("google-sites-warera-debug.json",JSON.stringify(googleSiteState,null,2));
+            console.log("GOOGLE_SITES_WARERA_REPORT_BEGIN");
+            console.log(JSON.stringify(googleSiteState,null,2));
+            console.log("GOOGLE_SITES_WARERA_REPORT_END");
             await browser.close();
             if (!state.rootExists || state.status === "failed" || state.embedVersion !== "6" || pageErrors.length || localBadResponses.length || localFailedRequests.length || apiCorsErrors || mediaCorsErrors) {
               process.exitCode = 1;
