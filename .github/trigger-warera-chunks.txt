@@ -2,3 +2,4 @@ Fetch recursively referenced War Era frontend chunks.
 Rewrite all lazily fetched static frontend URLs.
 Fetch media CDN sprites and sounds required by the map.
 Commit downloaded media files and scan module chunks too.
+Run serialized media/worker asset commit.
