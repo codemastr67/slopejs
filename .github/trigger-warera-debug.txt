@@ -5,3 +5,4 @@ Run #4 against v4 with the real embedded fetch/worker patches.
 Run #5 verify corrected HTMLImageElement and HTMLMediaElement URL wrappers.
 Run #6 test PBF glyphs through local GitHub Pages assets.
 Run #7 test the published Google Sites embed frame directly.
+Run #8 enumerate Google Sites page links to locate the actual War Era embed page.
