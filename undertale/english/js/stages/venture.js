@@ -100,7 +100,7 @@ function venture(){
     setTimeout(function(){ ventureManager.humanGetUp() }, 12 * k);
     setTimeout(function(){ ventureManager.adjustOrigin() }, 14 * k);
     setTimeout(function(){
-        ventureManager.floweyTalk.talk("너, 지상에서 온 humans이구나!");
+        ventureManager.floweyTalk.talk("You... you're human!");
     }, 15 * k);
     setTimeout(function(){
         ventureManager.floweyTalk.box.on = false;
@@ -126,7 +126,7 @@ function floweyScriptVenture(){
 
     switch (scriptVentureCtr){
         case 1: ventureManager.floweyTalk.talk("Hello!", "I'm Flowey, a yellow flower.", "Nice to meet you!", "yellow", "Flowey"); break;
-        case 2: ventureManager.floweyTalk.talk("This is the Underground.", "monsters들이 살고 있는 곳이지."); break;
+        case 2: ventureManager.floweyTalk.talk("This is the Underground.", "It's where monsters live."); break;
         case 3:
             ventureManager.floweyTalk.setEmotion("calm");
             ventureManager.floweyTalk.talk("I don't know how you fell down here..."); break;
