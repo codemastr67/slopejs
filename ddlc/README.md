@@ -22,7 +22,7 @@ That is roughly 105 MiB for the initial game and engine downloads. This is not a
 
 ## Google Sites
 
-Paste the contents of `google-sites-embed.html` into **Embed → Embed code**. Set the embed region to around 640 px high or larger.
+Paste the current contents of `google-sites-embed.html` into **Embed → Embed code**. It uses a versioned script URL (`embed.js?v=2`) so Google Sites and the browser request the fixed loader instead of reusing an older cached copy. Set the embed region to around 640 px high or larger.
 
 ## Notes
 
