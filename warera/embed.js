@@ -97,7 +97,7 @@
     loadStyles()
       .then(function () {
         try {
-          var cookie = document.cookie.match(/(?:^|;\\s*)colorScheme=([^;]*)/);
+          var cookie = document.cookie.match(/(?:^|;\s*)colorScheme=([^;]*)/);
           if (cookie) {
             var classes = {"red":"_1n6res50","deepOrange":"_1n6res51","orange":"_1n6res52","lightOrange":"_1n6res53","amber":"_1n6res54","yellow":"_1n6res55","olive":"_1n6res56","lime":"_1n6res57","lightGreen":"_1n6res58","green":"_1n6res59","emerald":"_1n6res5a","teal":"_1n6res5b","cyan":"_1n6res5c","lightBlue":"_1n6res5d","blue":"_1n6res5e","indigo":"_1n6res5f","purple":"_1n6res5g","violet":"_1n6res5h","pink":"_1n6res5i","deepPink":"_1n6res5j","brown":"_1n6res5k","sand":"_1n6res5l","gray":"_1n6res5m"};
             var selected = classes[decodeURIComponent(cookie[1])];
