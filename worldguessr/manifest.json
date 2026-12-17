@@ -1,0 +1,36 @@
+{
+  "game": "WorldGuessr",
+  "source": "HAR capture of https://www.worldguessr.com/",
+  "source_repository": "https://github.com/codergautam/worldguessr",
+  "source_build_id": "AoTRjMYaz4dJGx-FHyo16",
+  "packaging": "Direct-code frontend build. Captured Next.js app markup, JavaScript bundles, CSS, fonts and static assets are hosted in this repository.",
+  "uses_iframe_wrapper": false,
+  "loads_original_publisher_page": false,
+  "runtime_dependencies": {
+    "api": "https://api.worldguessr.com",
+    "websocket": "wss://server.worldguessr.com/wg",
+    "street_view": "Google Maps Street View embed/API"
+  },
+  "license": "PolyForm Noncommercial License 1.0.0",
+  "required_notice": "Copyright Gautam Anand (https://worldguessr.com)",
+  "google_sites_embed": "google-sites-embed.html",
+  "runtime_loader": "embed.js",
+  "entry_page": "index.html",
+  "build_assets": [
+    "/_next/static/chunks/",
+    "/_next/static/css/",
+    "/_next/static/media/"
+  ],
+  "static_assets": [
+    "street2.webp",
+    "loader.webp",
+    "sounds/",
+    "music/",
+    "pins/",
+    "continents/",
+    "genBorders.json",
+    "dest-v2.png",
+    "src-v2.png",
+    "src2-v2.png"
+  ]
+}
