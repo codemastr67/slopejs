@@ -3,133 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#000">
   <title>Deltarune</title>
-  <base href="https://cdn.jsdelivr.net/gh/technonyte00/deltarune@main/">
-  <link rel="stylesheet" href="style.css">
   <style>
-    html,body{margin:0;min-height:100%;background:#000;color:#fff}
-    body{min-height:100vh;box-sizing:border-box;padding:12px 0 28px;overflow-x:hidden}
-    .logo{width:min(700px,88vw);height:auto;max-height:200px;object-fit:contain}
-    .menu{width:min(90vw,800px)}
-    .row,.disabled-row{grid-template-columns:minmax(105px,200px) minmax(0,1fr) auto;gap:clamp(8px,2vw,16px)}
-    #mute{position:fixed;top:10px;right:10px;z-index:5;background:#222;color:#fff;border:1px solid #777;padding:8px 12px;cursor:pointer}
-    #loading-screen{min-height:100vh;display:grid;place-content:center;text-align:center;font:28px monospace;background:#000;color:#fff}
-    #loading-screen small{font-size:14px;color:#aaa;margin-top:12px}
-    @media(max-width:520px){body{font-size:clamp(17px,4.4vw,24px)}.row,.disabled-row{grid-template-columns:95px minmax(0,1fr) 42px;padding:9px 0}.row img,.disabled-row img{width:42px;height:36px}.logo{max-height:150px}}
+    html,body{margin:0;width:100%;height:100%;min-height:700px;background:#000}
+    #deltarune-root{width:100%;height:100%;min-height:700px}
   </style>
 </head>
 <body>
-  <main id="launcher">
-    <div class="logo-container">
-      <img src="logo.png" alt="Deltarune" class="logo">
-    </div>
-    <nav class="menu" aria-label="Choose a chapter">
-      <a href="javascript:loadChapter(1)" class="row"><span class="chapter">Chapter 1</span><span class="title">The Beginning</span><img src="icons/1.png" alt=""></a>
-      <a href="javascript:loadChapter(2)" class="row"><span class="chapter">Chapter 2</span><span class="title">A Cyber's World</span><img src="icons/2.png" alt=""></a>
-      <a href="javascript:loadChapter(3)" class="row"><span class="chapter">Chapter 3</span><span class="title">Late Night</span><img src="icons/3.png" alt=""></a>
-      <a href="javascript:loadChapter(4)" class="row"><span class="chapter">Chapter 4</span><span class="title">Prophecy</span><img src="icons/4.png" alt=""></a>
-      <a href="javascript:alert('Chapter 5 coming soon!')" class="disabled-row"><span class="chapter">Chapter 5</span><span class="disabled-title">--</span><img src="icons/0.png" alt=""></a>
-      <a href="javascript:alert('Chapter 6 coming soon!')" class="disabled-row"><span class="chapter">Chapter 6</span><span class="disabled-title">--</span><img src="icons/0.png" alt=""></a>
-      <a href="javascript:alert('Chapter 7 coming soon!')" class="disabled-row"><span class="chapter">Chapter 7</span><span class="disabled-title">--</span><img src="icons/0.png" alt=""></a>
-      <a href="https://truffled.lol" target="_blank" rel="noopener" class="row"><span class="chapter"></span><span class="title">port by bog :o</span><span class="badge"></span></a>
-    </nav>
-  </main>
-
-  <audio id="drone" loop autoplay hidden><source src="audios/AUDIO_DRONE.ogg" type="audio/ogg"></audio>
-  <button id="mute" type="button" aria-label="Toggle menu music">🔇</button>
-
-  <script>
-    const ROOT = "https://cdn.jsdelivr.net/gh/technonyte00/deltarune@main/";
-    const audio = document.getElementById("drone");
-    const muteButton = document.getElementById("mute");
-    const moveSound = new Audio("audios/snd_menumove.mp3");
-    const selectSound = new Audio("audios/snd_select.mp3");
-    let gameStarted = false;
-    let selectedChapter = null;
-
-    function play(sound) {
-      sound.currentTime = 0;
-      sound.play().catch(() => {});
-    }
-
-    function updateMuteButton() {
-      muteButton.textContent = audio.muted ? "🔇" : "🔊";
-    }
-
-    muteButton.addEventListener("click", () => {
-      audio.muted = !audio.muted;
-      updateMuteButton();
-      if (!audio.muted) audio.play().catch(() => {});
-    });
-    updateMuteButton();
-
-    document.querySelectorAll(".row").forEach((row, index) => {
-      row.addEventListener("mouseenter", () => {
-        if (gameStarted) return;
-        if (selectedChapter !== null) {
-          document.querySelectorAll(".row")[selectedChapter]?.classList.remove("selected");
-        }
-        selectedChapter = index;
-        row.classList.add("selected");
-        play(moveSound);
-      });
-      row.addEventListener("click", () => {
-        if (!gameStarted) play(selectSound);
-      });
-    });
-
-    async function loadChapter(chapter) {
-      if (gameStarted) return;
-      gameStarted = true;
-      document.getElementById("launcher").innerHTML =
-        '<section id="loading-screen">LOADING CHAPTER ' + chapter +
-        '<small>Downloading game files…</small></section>';
-      muteButton.hidden = true;
-      audio.pause();
-
-      try {
-        const response = await fetch(ROOT + "chapter" + chapter + "/index.html", {cache:"no-cache"});
-        if (!response.ok) throw new Error("Chapter file returned HTTP " + response.status);
-        let html = await response.text();
-
-        // Remove the source page's advertising loader and ad bootstrap scripts.
-        html = html.replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, script =>
-          /googlesyndication\.com|adsbygoogle|adConfig/i.test(script) ? "" : script
-        );
-        html = html.replace(/<ins\b[^>]*class=["'][^"']*adsbygoogle[^"']*["'][^>]*>[\s\S]*?<\/ins>/gi, "");
-
-        // Replace this document itself. No iframe is created; the chapter runs in this page.
-        document.open();
-        document.write(html);
-        document.close();
-      } catch (error) {
-        gameStarted = false;
-        document.getElementById("launcher").innerHTML =
-          '<section id="loading-screen">COULD NOT LOAD CHAPTER ' + chapter +
-          '<small>' + String(error.message || error) + '<br>Check the connection and reload this page.</small></section>';
-      }
-    }
-
-    document.addEventListener("keydown", event => {
-      if (gameStarted) return;
-      const rows = Array.from(document.querySelectorAll(".row"));
-      if (!rows.length) return;
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        if (selectedChapter !== null) rows[selectedChapter]?.classList.remove("selected");
-        const direction = event.key === "ArrowDown" ? 1 : -1;
-        selectedChapter = selectedChapter === null
-          ? 0
-          : (selectedChapter + direction + rows.length) % rows.length;
-        rows[selectedChapter].classList.add("selected");
-        play(moveSound);
-      } else if (event.key === "Enter" && selectedChapter !== null) {
-        event.preventDefault();
-        rows[selectedChapter].click();
-        rows[selectedChapter].focus();
-      }
-    });
-  </script>
+  <div id="deltarune-root"></div>
+  <script src="./embed.js"></script>
 </body>
 </html>
