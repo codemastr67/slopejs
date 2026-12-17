@@ -17,3 +17,8 @@ JavaScript, fonts, and game graphics are requested from jsDelivr's GitHub CDN us
 - Keeps a visible status banner and reports script/image failures.
 
 The actual game logic and original assets remain in the upstream repository. This embed has been statically checked against the upstream file tree, but still needs a live Google Sites preview test to confirm that Google's embed sandbox and the viewer's network allow the CDN requests.
+
+
+## English translation
+
+The English localization lives in `english/js/`. The Google Sites embed now loads those English stage scripts and the adjusted dialogue renderer. The translation covers the intro, Flowey's dialogue, the long battle sequence, and the ending. For updates, replace the complete contents of your Google Sites Embed code panel with [google-sites-embed.html](google-sites-embed.html).
