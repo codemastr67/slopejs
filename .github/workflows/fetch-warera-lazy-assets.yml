@@ -79,6 +79,31 @@ jobs:
           print("FAILED_FILES", len(failures))
           if failures:
               print("UNRESOLVED", failures)
+
+          # Rewrite only static frontend hosts. API and WebSocket hosts stay external.
+          ASSET_BASE = "https://codemastr67.github.io/slopejs/warera/"
+          rewritten = 0
+          for path in ROOT.rglob("*"):
+              if not path.is_file() or path.suffix.lower() not in (".js", ".mjs", ".css", ".json", ".svg", ".xml"):
+                  continue
+              try:
+                  source_text = path.read_text("utf-8")
+              except UnicodeDecodeError:
+                  continue
+              updated_text = source_text
+              updated_text = updated_text.replace("https://app.warera.io/", ASSET_BASE)
+              updated_text = updated_text.replace("http://app.warera.io/", ASSET_BASE)
+              updated_text = updated_text.replace("//app.warera.io/", ASSET_BASE)
+              updated_text = updated_text.replace("https://media.warera.io/", ASSET_BASE + "media.warera.io/")
+              updated_text = updated_text.replace("http://media.warera.io/", ASSET_BASE + "media.warera.io/")
+              updated_text = updated_text.replace("//media.warera.io/", ASSET_BASE + "media.warera.io/")
+              updated_text = updated_text.replace("https://fonts.gstatic.com/", ASSET_BASE + "fonts.gstatic.com/")
+              updated_text = updated_text.replace("//fonts.gstatic.com/", ASSET_BASE + "fonts.gstatic.com/")
+              updated_text = updated_text.replace("https://fonts.googleapis.com/css2?", ASSET_BASE + "fonts.googleapis.com/css2.css?")
+              if updated_text != source_text:
+                  path.write_text(updated_text, encoding="utf-8")
+                  rewritten += 1
+          print("REWRITTEN_LAZY_STATIC_FILES", rewritten)
           PY
       - name: Commit downloaded frontend chunks
         run: |
