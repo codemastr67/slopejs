@@ -1,57 +1,151 @@
-<!-- Undertale — Google Sites > Embed > Embed code. No iframe required. -->
+<!-- Undertale Google Sites embed: direct game code, no iframe -->
 <link rel="stylesheet" href="https://raw.githubusercontent.com/lelode/lelode.github.io/master/css/index.css">
 <style>
   html, body {
-    width: 100%; height: 100%; min-height: 480px;
-    margin: 0; padding: 0; overflow: hidden; background: #000;
+    width:100% !important; height:100% !important; min-height:480px !important;
+    margin:0 !important; padding:0 !important; overflow:hidden !important;
+    background:#000 !important;
+  }
+  #game_container {
+    position:absolute !important; inset:0 !important; margin:auto !important;
+    width:100% !important; max-width:635px !important; height:100% !important;
+    max-height:480px !important; background:#000 !important; overflow:hidden !important;
+  }
+  #game {
+    display:block !important; position:absolute !important;
+    width:min(100vw, 635px) !important; height:auto !important;
+    max-height:100vh !important; aspect-ratio:635 / 480 !important;
+    inset:0 !important; margin:auto !important;
+  }
+  #undertale-embed-status {
+    position:fixed; z-index:999999; left:8px; bottom:8px;
+    max-width:calc(100vw - 32px); padding:6px 9px;
+    color:#ddd; background:#171717; border:1px solid #444;
+    font:12px/1.4 monospace; white-space:pre-wrap; overflow-wrap:anywhere;
   }
 </style>
 
 <div id="game_container">
-  <p>container</p>
-  <div>tbyt</div>
-  <div>tbytB</div>
-  <div>phorfeit</div>
+  <p>container</p><div>tbyt</div><div>tbytB</div><div>phorfeit</div>
   <div id="loading">loading...</div>
 </div>
 <canvas id="game" width="635" height="480"></canvas>
+<div id="undertale-embed-status">Loading game scripts...</div>
 
-<script>
-  // Make all original relative sound/image paths resolve to the source asset folder.
-  (function() {
-    var base = document.createElement("base");
-    base.href = "https://raw.githubusercontent.com/lelode/lelode.github.io/master/";
-    (document.head || document.documentElement).appendChild(base);
-  })();
-</script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/core/preloadjs-0.6.2.min.js"></script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/core/soundjs-0.6.2.min.js"></script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/config/preload.js"></script>
-<script>
-  // The source had images[name].onload = onAssetLoaded(name), which ran too early.
-  // Wait for each image to actually finish loading before starting the title screen.
-  addAsset = function(name, src) {
-    assetsLeft++;
-    images[name] = new Image();
-    images[name].onload = function() { onAssetLoaded(name); };
-    images[name].onerror = function() {
-      console.error("Undertale asset failed to load:", src);
-      onAssetLoaded(name);
-    };
-    images[name].src = new URL(src, "https://raw.githubusercontent.com/lelode/lelode.github.io/master/").href;
-  };
-</script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/config/classes.js"></script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/main.js"></script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/stages/intro.js"></script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/stages/venture.js"></script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/stages/battle.js"></script>
 <script src="https://raw.githubusercontent.com/lelode/lelode.github.io/master/js/stages/ending.js"></script>
+
 <script>
-  // Google Sites may insert this snippet after the embed document's load event.
-  (function() {
-    var start = window.onload;
+(function () {
+  var ROOT = "https://raw.githubusercontent.com/lelode/lelode.github.io/master/";
+  var statusBox = document.getElementById("undertale-embed-status");
+  var failedAssets = [];
+  var ready = false;
+
+  function status(message) {
+    if (statusBox) statusBox.textContent = "Undertale: " + message;
+  }
+
+  function fatal(message) {
+    status("ERROR — " + message);
+    if (statusBox) {
+      statusBox.style.color = "#fff";
+      statusBox.style.background = "#7d1010";
+      statusBox.style.fontSize = "13px";
+      statusBox.style.padding = "10px";
+    }
+    console.error("[Undertale embed]", message);
+  }
+
+  window.addEventListener("error", function (event) {
+    if (event && event.message) fatal(event.message);
+  });
+  window.addEventListener("unhandledrejection", function (event) {
+    fatal(event.reason && event.reason.message ? event.reason.message : String(event.reason));
+  });
+
+  try {
+    if (typeof initCanvas !== "function" ||
+        typeof initIntroImages !== "function" ||
+        typeof initIngameImages !== "function" ||
+        typeof addAsset !== "function") {
+      throw new Error("A game script did not load. Check access to raw.githubusercontent.com.");
+    }
+
+    // This port skips sound preloading so audio codecs/network permissions cannot
+    // prevent the visual game from starting. Gameplay and keyboard/touch input remain.
+    if (window.createjs && createjs.Sound) {
+      createjs.Sound.play = function () { return null; };
+    }
+
+    // Correct the original source bug: its onload callback was invoked immediately
+    // instead of being assigned as an event handler.
+    addAsset = function (name, src) {
+      assetsLeft++;
+      var img = new Image();
+      images[name] = img;
+      img.onload = function () {
+        onAssetLoaded(name);
+      };
+      img.onerror = function () {
+        failedAssets.push(src);
+        status("Could not load image: " + src);
+        onAssetLoaded(name);
+      };
+      img.src = new URL(src, ROOT).href;
+      status("Loading graphics — " + (Object.keys(images).length) + " requested, " +
+             (assetsLeft) + " remaining...");
+    };
+
+    // Start directly; don't use the source page's cookie branch or window.onload.
+    // Google Sites may execute embed snippets after the load event has passed.
     window.onload = null;
-    if (typeof start === "function") start.call(window);
-  })();
+    initCanvas();
+    soundLoaded = true;
+    ableUserInput = false;
+    initIntroImages();
+    initIngameImages();
+
+    if (assetsLeft === 0 && !assetLoaded) {
+      assetLoaded = true;
+      title();
+    }
+
+    var watchdog = setTimeout(function () {
+      if (!ready && curStage === "loading") {
+        fatal("Still loading " + assetsLeft + " image(s). " +
+          (failedAssets.length ? "Failed: " + failedAssets.join(", ") :
+           "The image requests are not completing."));
+      }
+    }, 20000);
+
+    var checkReady = setInterval(function () {
+      if (curStage === "title" || curStage === "venture" ||
+          curStage === "battle" || curStage === "ending" ||
+          curStage === "struggling" || curStage === "nothing") {
+        ready = true;
+        clearTimeout(watchdog);
+        clearInterval(checkReady);
+        if (!failedAssets.length) {
+          status("Graphics loaded. Click the game and press a key to begin.");
+          setTimeout(function () {
+            if (statusBox && statusBox.parentNode) statusBox.parentNode.removeChild(statusBox);
+          }, 5000);
+        } else {
+          fatal("Some images failed: " + failedAssets.join(", "));
+        }
+      }
+    }, 250);
+
+  } catch (error) {
+    fatal(error && error.message ? error.message : String(error));
+  }
+})();
 </script>
