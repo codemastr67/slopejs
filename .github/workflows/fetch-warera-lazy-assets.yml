@@ -25,6 +25,7 @@ jobs:
           patterns = [
               re.compile(r"""["'\x60](static/(?:chunks|media)/[^"'\x60?#]+)"""),
               re.compile(r"""url\(["']?(?:/)?_next/(static/(?:chunks|media)/[^)"'?#]+)"""),
+              re.compile(r"""https://codemastr67\.github\.io/slopejs/warera/_next/(static/(?:chunks|media)/[^"'\s)]+)"""),
           ]
 
           queue = list(ROOT.rglob("*.js")) + list(ROOT.rglob("*.css"))
@@ -73,6 +74,54 @@ jobs:
                   except Exception as exc:
                       failures[clean] = str(exc)
                       print("FAILED", clean, str(exc))
+
+          # Download media-CDN files referenced by the frontend, plus the map
+          # sprites and UI sounds observed in the live browser test.
+          MEDIA_ROOT = pathlib.Path("warera/media.warera.io")
+          media_patterns = [re.compile(r"""(?:(?:https?:)?//)media\.warera\.io/([^"'\s)]+)""")]
+          media_refs = {
+              "images/map/sprite.png",
+              "images/map/sprite.json",
+              "sounds/ui/click.wav",
+              "sounds/ui/map-click.wav",
+          }
+          for source in list(ROOT.rglob("*.js")) + list(ROOT.rglob("*.css")):
+              try:
+                  source_text = source.read_bytes().decode("utf-8", "ignore")
+              except Exception:
+                  continue
+              for pattern in media_patterns:
+                  media_refs.update(m.group(1).split("?", 1)[0].split("#", 1)[0] for m in pattern.finditer(source_text))
+          media_downloaded = 0
+          media_failures = {}
+          for rel in sorted(media_refs):
+              clean = posixpath.normpath(rel)
+              if clean.startswith("../") or clean.startswith("/"):
+                  continue
+              dest = MEDIA_ROOT / pathlib.Path(*clean.split("/"))
+              if dest.is_file():
+                  continue
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              request = urllib.request.Request("https://media.warera.io/" + clean, headers={
+                  "User-Agent": "Mozilla/5.0",
+                  "Referer": "https://app.warera.io/"
+              })
+              try:
+                  with urllib.request.urlopen(request, timeout=30) as response:
+                      blob = response.read()
+                      ctype = response.headers.get("Content-Type", "")
+                      if response.status != 200 or not blob or "text/html" in ctype.lower():
+                          raise RuntimeError("unexpected response " + str(response.status) + " " + ctype)
+                  dest.write_bytes(blob)
+                  media_downloaded += 1
+                  print("DOWNLOADED_MEDIA", clean, len(blob))
+              except Exception as exc:
+                  media_failures[clean] = str(exc)
+                  print("FAILED_MEDIA", clean, str(exc))
+          print("MEDIA_FILES_DOWNLOADED", media_downloaded)
+          print("MEDIA_FILES_FAILED", len(media_failures))
+          if media_failures:
+              print("MEDIA_UNRESOLVED", media_failures)
 
           print("SCANNED_FILES", len(scanned))
           print("DOWNLOADED_FILES", len(downloaded))
