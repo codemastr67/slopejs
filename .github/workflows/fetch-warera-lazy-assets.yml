@@ -1,0 +1,93 @@
+name: Fetch War Era lazy frontend chunks
+
+on:
+  push:
+    paths:
+      - ".github/trigger-warera-chunks.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch recursively referenced local chunks
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, urllib.request, posixpath
+
+          ROOT = pathlib.Path("warera/_next")
+          BASE = "https://app.warera.io/_next/"
+          ROOT.mkdir(parents=True, exist_ok=True)
+          patterns = [
+              re.compile(r"""["'\x60](static/(?:chunks|media)/[^"'\x60?#]+)"""),
+              re.compile(r"""url\(["']?(?:/)?_next/(static/(?:chunks|media)/[^)"'?#]+)"""),
+          ]
+
+          queue = list(ROOT.rglob("*.js")) + list(ROOT.rglob("*.css"))
+          scanned = set()
+          downloaded = []
+          failures = {}
+
+          while queue:
+              source = queue.pop(0)
+              if source in scanned or not source.is_file():
+                  continue
+              scanned.add(source)
+              try:
+                  text = source.read_bytes().decode("utf-8", "ignore")
+              except Exception:
+                  continue
+              refs = set()
+              for pattern in patterns:
+                  refs.update(m.group(1) for m in pattern.finditer(text))
+
+              for ref in sorted(refs):
+                  clean = posixpath.normpath(ref.split("?", 1)[0].split("#", 1)[0])
+                  if not clean.startswith(("static/chunks/", "static/media/")) or clean.startswith("../"):
+                      continue
+                  dest = ROOT / pathlib.Path(*clean.split("/"))
+                  if dest.is_file():
+                      if dest.suffix in (".js", ".css") and dest not in scanned:
+                          queue.append(dest)
+                      continue
+                  dest.parent.mkdir(parents=True, exist_ok=True)
+                  request = urllib.request.Request(BASE + clean, headers={
+                      "User-Agent": "Mozilla/5.0",
+                      "Referer": "https://app.warera.io/"
+                  })
+                  try:
+                      with urllib.request.urlopen(request, timeout=30) as response:
+                          blob = response.read()
+                          ctype = response.headers.get("Content-Type", "")
+                          if response.status != 200 or not blob or "text/html" in ctype.lower():
+                              raise RuntimeError("unexpected response " + str(response.status) + " " + ctype)
+                      dest.write_bytes(blob)
+                      downloaded.append((clean, len(blob)))
+                      print("DOWNLOADED", clean, len(blob))
+                      if dest.suffix in (".js", ".css"):
+                          queue.append(dest)
+                  except Exception as exc:
+                      failures[clean] = str(exc)
+                      print("FAILED", clean, str(exc))
+
+          print("SCANNED_FILES", len(scanned))
+          print("DOWNLOADED_FILES", len(downloaded))
+          print("FAILED_FILES", len(failures))
+          if failures:
+              print("UNRESOLVED", failures)
+          PY
+      - name: Commit downloaded frontend chunks
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add warera/_next
+          if git diff --cached --quiet; then
+            echo "No additional assets were downloaded."
+          else
+            git commit -m "Add War Era lazy frontend chunks"
+            git push
+          fi
