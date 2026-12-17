@@ -1,0 +1,207 @@
+name: Build War Era frontend bundle
+
+on:
+  push:
+    paths:
+      - ".github/trigger-warera-extract.txt"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract captured static frontend resources
+        run: |
+          python3 - <<'PY'
+          import zipfile, json, base64, pathlib, urllib.parse, re, hashlib
+          from collections import Counter
+
+          ROOT = pathlib.Path("warera")
+          BASE = "https://codemastr67.github.io/slopejs/warera/"
+          ROOT.mkdir(parents=True, exist_ok=True)
+
+          with zipfile.ZipFile("app.warera.io.zip") as z:
+              har_name = next(n for n in z.namelist() if n.lower().endswith(".har"))
+              har = json.loads(z.read(har_name))
+          entries = har.get("log", {}).get("entries", [])
+          saved = {}
+          mime_counts = Counter()
+          total_bytes = 0
+
+          for entry in entries:
+              request = entry.get("request", {})
+              response = entry.get("response", {})
+              content = response.get("content") or {}
+              if response.get("status") != 200 or not content.get("text"):
+                  continue
+              parsed = urllib.parse.urlsplit(request.get("url", ""))
+              host = (parsed.hostname or "").lower()
+              if host == "app.warera.io":
+                  rel = urllib.parse.unquote(parsed.path).lstrip("/") or "index.html"
+                  if rel.startswith("cdn-cgi/"):
+                      continue
+              elif host in ("media.warera.io", "fonts.gstatic.com"):
+                  rel = host + "/" + urllib.parse.unquote(parsed.path).lstrip("/")
+              elif host == "fonts.googleapis.com":
+                  rel = "fonts.googleapis.com/css2.css"
+              else:
+                  # Intentionally skip live API hosts and any response data.
+                  continue
+
+              rel_path = pathlib.PurePosixPath(rel)
+              if any(part in ("..", "") for part in rel_path.parts):
+                  continue
+              mime = content.get("mimeType", "application/octet-stream")
+              try:
+                  body = content["text"]
+                  data = base64.b64decode(body) if content.get("encoding") == "base64" else body.encode("utf-8")
+              except Exception:
+                  continue
+              if not data:
+                  continue
+              # For repeated query-string versions of one path, keep the last captured response.
+              saved[rel] = (data, mime, request.get("url", ""))
+              mime_counts[mime] += 1
+
+          if "index.html" not in saved:
+              raise SystemExit("The HAR did not contain the main https://app.warera.io/ HTML response.")
+
+          manifest = []
+          for rel, (data, mime, source_url) in sorted(saved.items()):
+              dest = ROOT / pathlib.Path(*pathlib.PurePosixPath(rel).parts)
+              dest.parent.mkdir(parents=True, exist_ok=True)
+              dest.write_bytes(data)
+              total_bytes += len(data)
+              manifest.append({
+                  "path": rel,
+                  "bytes": len(data),
+                  "mimeType": mime,
+                  "sha256": hashlib.sha256(data).hexdigest(),
+                  "sourceHost": urllib.parse.urlsplit(source_url).hostname
+              })
+
+          root_asset = re.compile(r"""(?P<q>["'\(])/(?P<p>(?:_next/|map/|font/|maplibre-gl-worker[^"'\s)]*|favicon-[^"'\s)]*|apple-touch-icon[^"'\s)]*|safari-pinned-tab[^"'\s)]*|version\.json[^"'\s)]*))""")
+
+          def rewrite_text(text):
+              text = text.replace("https://app.warera.io/", BASE).replace("http://app.warera.io/", BASE)
+              text = text.replace("//app.warera.io/", BASE)
+              text = text.replace("https://media.warera.io/", BASE + "media.warera.io/")
+              text = text.replace("http://media.warera.io/", BASE + "media.warera.io/")
+              text = text.replace("//media.warera.io/", BASE + "media.warera.io/")
+              text = text.replace("https://fonts.gstatic.com/", BASE + "fonts.gstatic.com/")
+              text = text.replace("//fonts.gstatic.com/", BASE + "fonts.gstatic.com/")
+              text = text.replace("https://fonts.googleapis.com/css2?", BASE + "fonts.googleapis.com/css2.css?")
+              text = root_asset.sub(lambda m: m.group("q") + BASE + m.group("p"), text)
+              return text
+
+          for item in manifest:
+              rel = item["path"]
+              suffix = pathlib.Path(rel).suffix.lower()
+              if suffix in (".html", ".js", ".mjs", ".css", ".json", ".svg", ".xml", ".webmanifest", ".txt"):
+                  path = ROOT / pathlib.Path(*pathlib.PurePosixPath(rel).parts)
+                  try:
+                      text = path.read_text("utf-8")
+                      text = rewrite_text(text)
+                      if rel == "index.html":
+                          text = re.sub(r"(<head\b[^>]*>)", r'\1\n<base href="' + BASE + r'">', text, count=1, flags=re.I)
+                      path.write_text(text, encoding="utf-8")
+                  except UnicodeDecodeError:
+                      pass
+
+          embed_js = r'''(function () {
+            "use strict";
+            var current = document.currentScript;
+            var base = current && current.src ? new URL("./", current.src).href : "https://codemastr67.github.io/slopejs/warera/";
+            fetch(base + "index.html", { cache: "no-store", credentials: "omit" })
+              .then(function (response) {
+                if (!response.ok) throw new Error("Could not load the local War Era page (" + response.status + ").");
+                return response.text();
+              })
+              .then(function (page) {
+                document.open();
+                document.write(page);
+                document.close();
+              })
+              .catch(function (error) {
+                document.body.innerHTML = "";
+                var panel = document.createElement("div");
+                panel.style.cssText = "box-sizing:border-box;min-height:100vh;padding:24px;background:#101719;color:#f4f7f7;font:15px/1.5 system-ui,sans-serif";
+                panel.textContent = "War Era embed could not start: " + error.message;
+                document.body.appendChild(panel);
+              });
+          })();'''
+          (ROOT / "embed.js").write_text(embed_js, encoding="utf-8")
+
+          code = '<script src="' + BASE + 'embed.js"></script>'
+          (ROOT / "embed-code.txt").write_text(
+              "Google Sites code embed (no manually written iframe):\n\n" + code +
+              "\n\nImportant: the frontend assets are local, but War Era's live API responds with Access-Control-Allow-Origin: https://app.warera.io and credentials enabled. Google Sites/GitHub Pages have a different origin, so login, map data, and live features require an authorized reverse proxy or an origin War Era allows.\n",
+              encoding="utf-8"
+          )
+
+          readme = """# War Era captured frontend
+
+          This folder contains the static client resources reconstructed from the HAR inside app.warera.io.zip.
+
+          - index.html is the captured app shell with local GitHub Pages asset paths.
+          - _next/, map/, font/, and the host-named asset folders contain captured frontend resources.
+          - embed.js loads the local shell into a Google Sites code-embed document without adding an iframe.
+          - embed-code.txt contains the one-line Google Sites snippet.
+          - assets-manifest.json lists every saved resource and its SHA-256.
+
+          ## Important backend limitation
+
+          The HAR shows api2.warera.io returning Access-Control-Allow-Origin: https://app.warera.io with credentials enabled. The client also connects to wss://ws.warera.io/connection/websocket. A static GitHub Pages copy or Google Sites code embed has a different browser origin, so the live API/authentication and WebSocket features are not expected to work without an authorized reverse proxy or an origin approved by War Era.
+
+          Only static frontend responses were copied. API response bodies, request headers, cookies, and session data were deliberately excluded.
+          """
+          (ROOT / "README.md").write_text(readme, encoding="utf-8")
+          (ROOT / "assets-manifest.json").write_text(json.dumps({
+              "source": "app.warera.io.har inside app.warera.io.zip",
+              "assetCount": len(manifest),
+              "totalBytes": total_bytes,
+              "mimeCounts": dict(mime_counts),
+              "assets": manifest
+          }, indent=2), encoding="utf-8")
+
+          print("SAVED_ASSETS", len(manifest))
+          print("SAVED_BYTES", total_bytes)
+          print("MIME_TYPES", dict(mime_counts))
+          print("INDEX_BYTES", (ROOT / "index.html").stat().st_size)
+          print("INDEX_BASE_TAG", '<base href="' + BASE + '">' in (ROOT / "index.html"))
+          PY
+      - name: Validate local references and commit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from html.parser import HTMLParser
+          from urllib.parse import urlsplit, unquote
+          root = Path("warera")
+          index = (root / "index.html").read_text("utf-8")
+          class Assets(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  d=dict(attrs)
+                  for k in ("src","href"):
+                      v=d.get(k,"")
+                      if v.startswith("https://codemastr67.github.io/slopejs/warera/"):
+                          self.refs.append(v.split("/warera/",1)[1].split("?",1)[0])
+          p=Assets(); p.feed(index)
+          missing=[]
+          for ref in p.refs:
+              target=root / Path(*Path(unquote(ref)).parts)
+              if not target.is_file(): missing.append(ref)
+          print("LOCAL_HTML_REFERENCES",len(p.refs))
+          print("MISSING_LOCAL_FILES",missing[:30])
+          if missing: raise SystemExit("Missing local HTML asset references.")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add warera
+          git commit -m "Add reconstructed War Era frontend assets"
+          git push
