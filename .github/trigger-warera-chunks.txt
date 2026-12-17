@@ -1,0 +1,1 @@
+Fetch recursively referenced War Era frontend chunks.
