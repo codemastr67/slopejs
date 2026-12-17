@@ -69,6 +69,77 @@
 
   if (loader) loader.remove();
 
+  // War Era's API responds with wildcard CORS. Omitting cookies allows the
+  // public game bootstrap endpoints to load from GitHub Pages; account cookies
+  // remain unavailable cross-origin, so authenticated actions may still need a proxy.
+  function localMediaUrl(value) {
+    var input = String(value || "");
+    var prefixes = ["https://media.warera.io/", "http://media.warera.io/", "//media.warera.io/"];
+    for (var i = 0; i < prefixes.length; i++) {
+      if (input.indexOf(prefixes[i]) === 0) {
+        return ASSET_BASE + "/media.warera.io/" + input.slice(prefixes[i].length);
+      }
+    }
+    return input;
+  }
+
+  var nativeFetch = window.fetch.bind(window);
+  window.fetch = function (input, init) {
+    var originalUrl = input && typeof input === "object" && "url" in input ? input.url : String(input);
+    var localUrl = localMediaUrl(originalUrl);
+    var options = Object.assign({}, init || {});
+    if (/^https:\/\/api[2-6]\.warera\.io\//i.test(originalUrl)) {
+      options.credentials = "omit";
+    }
+    if (localUrl !== originalUrl) {
+      input = input && typeof input === "object" && "url" in input && typeof Request !== "undefined"
+        ? new Request(localUrl, input)
+        : localUrl;
+    }
+    return nativeFetch(input, options);
+  };
+
+  // MapLibre's package-generated worker path assumes a site-root deployment.
+  // Remap that one worker to the copy hosted alongside this embedded game.
+  if (typeof window.Worker === "function") {
+    var NativeWorker = window.Worker;
+    window.Worker = new Proxy(NativeWorker, {
+      construct: function (Target, args) {
+        try {
+          var workerUrl = new URL(String(args[0]), document.baseURI);
+          if (/\/maplibre-gl-worker\.mjs$/i.test(workerUrl.pathname)) {
+            args[0] = ASSET_BASE + "/maplibre-gl-worker.mjs" + workerUrl.search;
+          }
+        } catch (_) {}
+        return Reflect.construct(Target, args);
+      }
+    });
+  }
+
+  for (var MediaElement of [window.HTMLImageElement, window.HTMLMediaElement]) {
+    if (!MediaElement) continue;
+    var sourceDescriptor = Object.getOwnPropertyDescriptor(MediaElement.prototype, "src");
+    if (sourceDescriptor && sourceDescriptor.get && sourceDescriptor.set) {
+      Object.defineProperty(MediaElement.prototype, "src", {
+        configurable: true,
+        enumerable: sourceDescriptor.enumerable,
+        get: function () { return sourceDescriptor.get.call(this); },
+        set: function (value) { sourceDescriptor.set.call(this, localMediaUrl(value)); }
+      });
+    }
+  }
+
+  var cssPrototype = window.CSSStyleDeclaration && CSSStyleDeclaration.prototype;
+  if (cssPrototype) {
+    var originalSetProperty = cssPrototype.setProperty;
+    cssPrototype.setProperty = function (name, value, priority) {
+      var rewritten = String(value).replace(/url\((['"]?)(.*?)\1\)/gi, function (whole, quote, url) {
+        return 'url("' + localMediaUrl(url) + '")';
+      });
+      return originalSetProperty.call(this, name, rewritten, priority);
+    };
+  }
+
   function loadStyles() {
     return Promise.all(STYLE_URLS.map(function (path) {
       return new Promise(function (resolve, reject) {
