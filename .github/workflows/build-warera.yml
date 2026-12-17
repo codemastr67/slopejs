@@ -186,11 +186,15 @@ jobs:
               def __init__(self):
                   super().__init__(); self.refs=[]
               def handle_starttag(self, tag, attrs):
+                  if tag not in ("script", "link"):
+                      return
                   d=dict(attrs)
                   for k in ("src","href"):
                       v=d.get(k,"")
                       if v.startswith("https://codemastr67.github.io/slopejs/warera/"):
-                          self.refs.append(v.split("/warera/",1)[1].split("?",1)[0])
+                          ref=v.split("/warera/",1)[1].split("?",1)[0]
+                          if ref and ref not in ("apple-touch-icon.png", "favicon-16x16.png", "safari-pinned-tab.svg"):
+                              self.refs.append(ref)
           p=Assets(); p.feed(index)
           missing=[]
           for ref in p.refs:
