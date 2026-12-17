@@ -47,14 +47,14 @@
   var statusNode = document.getElementById("undertale-status");
   var failedImages = [];
   var scriptList = [
-    "js/core/preloadjs-0.6.2.min.js",
-    "js/config/preload.js",
-    "js/config/classes.js",
-    "js/main.js",
-    "js/stages/intro.js",
-    "js/stages/venture.js",
-    "js/stages/battle.js",
-    "js/stages/ending.js"
+    ROOT + "js/core/preloadjs-0.6.2.min.js",
+    ROOT + "js/config/preload.js",
+    "https://cdn.jsdelivr.net/gh/codemastr67/slopejs@main/undertale/english/js/config/classes.js",
+    ROOT + "js/main.js",
+    "https://cdn.jsdelivr.net/gh/codemastr67/slopejs@main/undertale/english/js/stages/intro.js",
+    "https://cdn.jsdelivr.net/gh/codemastr67/slopejs@main/undertale/english/js/stages/venture.js",
+    "https://cdn.jsdelivr.net/gh/codemastr67/slopejs@main/undertale/english/js/stages/battle.js",
+    "https://cdn.jsdelivr.net/gh/codemastr67/slopejs@main/undertale/english/js/stages/ending.js"
   ];
 
   function report(message, isError) {
@@ -89,7 +89,7 @@
     var filename = scriptList[index];
     report("Loading script " + (index + 1) + "/" + scriptList.length + ": " + filename);
     var tag = document.createElement("script");
-    tag.src = ROOT + filename;
+    tag.src = filename;
     tag.onload = function () { loadScript(index + 1); };
     tag.onerror = function () { fail("Browser blocked or could not fetch " + filename); };
     (document.body || document.documentElement).appendChild(tag);
@@ -187,7 +187,7 @@
     }
   }
 
-  report("Embed HTML is running. Loading game scripts from jsDelivr...");
+  report("English edition — loading localized game dialogue...");
   loadScript(0);
 })();
 </script>
