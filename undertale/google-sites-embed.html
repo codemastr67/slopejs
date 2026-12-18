@@ -72,9 +72,15 @@
   }
 
   window.addEventListener("error", function (event) {
-    if (event && event.message) {
-      fail((event.filename ? event.filename + ": " : "") + event.message);
-    }
+    if (!event) return;
+    var detail = event.message || "Unknown browser error";
+    if (event.filename) detail += " | " + event.filename;
+    if (event.lineno) detail += ":" + event.lineno;
+    if (event.colno) detail += ":" + event.colno;
+    if (event.error && event.error.stack) detail += "\\n" + event.error.stack;
+    var stage = (typeof curStage !== "undefined") ? curStage : "initializing";
+    var counter = (typeof scriptBattleCtr !== "undefined") ? scriptBattleCtr : "-";
+    fail(detail + " | stage=" + stage + " | battle-step=" + counter);
   });
   window.addEventListener("unhandledrejection", function (event) {
     var reason = event.reason;
@@ -89,6 +95,9 @@
     var filename = scriptList[index];
     report("Loading script " + (index + 1) + "/" + scriptList.length + ": " + filename);
     var tag = document.createElement("script");
+    // jsDelivr sends CORS headers; anonymous mode exposes the real runtime
+    // exception instead of the browser's opaque "Script error." message.
+    tag.crossOrigin = "anonymous";
     tag.src = filename;
     tag.onload = function () { loadScript(index + 1); };
     tag.onerror = function () { fail("Browser blocked or could not fetch " + filename); };
