@@ -2,46 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Undertale</title>
-  <base href="https://raw.githubusercontent.com/lelode/lelode.github.io/master/">
-  <link rel="stylesheet" href="css/index.css">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="refresh" content="0;url=https://undertale.win/">
+  <title>Undertale Web Port</title>
+  <style>html,body{margin:0;min-height:100%;background:#080808;color:#fff;font:16px Arial,sans-serif}body{display:grid;place-items:center;text-align:center;padding:24px;box-sizing:border-box}a{color:#ffe66d}</style>
 </head>
-<body oncontextmenu="return false">
-  <div id="game_container">
-    <p>container</p><div>tbyt</div><div>tbytB</div><div>phorfeit</div>
-    <div id="loading">loading...</div>
-  </div>
-  <canvas id="game" width="635" height="480"></canvas>
-  <script src="js/core/preloadjs-0.6.2.min.js"></script>
-  <script src="js/core/soundjs-0.6.2.min.js"></script>
-  <script src="js/config/preload.js"></script>
-  <script>
-    // Fix the source loader's immediate call to onAssetLoaded().
-    addAsset = function(name, src) {
-      assetsLeft++;
-      images[name] = new Image();
-      images[name].onload = function() { onAssetLoaded(name); };
-      images[name].onerror = function() {
-        console.error("Undertale asset failed to load:", src);
-        onAssetLoaded(name);
-      };
-      images[name].src = new URL(src, "https://raw.githubusercontent.com/lelode/lelode.github.io/master/").href;
-    };
-  </script>
-  <script src="js/config/classes.js"></script>
-  <script src="js/main.js"></script>
-  <script src="js/stages/intro.js"></script>
-  <script src="js/stages/venture.js"></script>
-  <script src="js/stages/battle.js"></script>
-  <script src="js/stages/ending.js"></script>
-  <script>
-    // Start immediately; an embed can be inserted after window.onload already fired.
-    (function() {
-      var start = window.onload;
-      window.onload = null;
-      if (typeof start === "function") start.call(window);
-    })();
-  </script>
+<body>
+  <main>
+    <h1>Undertale Web Port</h1>
+    <p>Opening the current playable Undertale web port…</p>
+    <p><a href="https://undertale.win/" target="_blank" rel="noopener noreferrer">Open Undertale if you are not redirected</a></p>
+  </main>
+  <script>location.replace("https://undertale.win/");</script>
 </body>
 </html>
