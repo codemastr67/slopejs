@@ -1,11 +1,22 @@
-# Undertale — current web port
+# UNDERTALE — direct browser build
 
-This replaces the previous story-only Undertale page.
+This replaces the previous story-only Undertale page and the broken redirect to the promotional homepage.
 
-- Play page: https://undertale.win/
-- The current port is maintained by .shortpie.
-- Google Sites embed code: `google-sites-embed.html`
+## Files
 
-The embed attempts to load the game's page directly into the Google Sites embed document without an iframe. If the host blocks cross-origin page access, the embed displays an **Open Undertale** link instead. The standalone `index.html` redirects to the current web port.
+- `index.html` — standalone GitHub Pages launch page.
+- `embed.js` — initializes the game directly inside the current document.
+- `google-sites-embed.html` — paste its one script tag into Google Sites > Embed > Embed code.
 
-This folder does not mirror the game's large data files.
+## How it works
+
+The embed creates the game's canvas and loading UI directly in the Google Sites embed document. It downloads the seven split `game.unx` data segments, combines them into a Blob, then loads the original game runtime and WASM assets. It does not create an iframe, navigate to another website, or show an external-page fallback.
+
+The game data/runtime are served from this public mirror:
+https://github.com/frogiee1certified/web-port/tree/main/undertale
+
+The original Undertale port is credited in the source collection to burnedpopcorn. This repository only adapts its browser loader for direct, no-iframe embedding. It is a fan port, not an official Toby Fox release.
+
+## Controls
+
+Click the game canvas to focus it. The game uses keyboard controls; the in-game help/options describe the key bindings.
