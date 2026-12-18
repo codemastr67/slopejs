@@ -32,8 +32,8 @@
 
     var soul = battleInterface.soul;
     var box = battleInterface.box;
-    var heartWidth = (images && images.soul && images.soul.width) || 14;
-    var heartHeight = (images && images.soul && images.soul.height) || 14;
+    var heartWidth = (typeof images !== "undefined" && images.soul && images.soul.width) || 14;
+    var heartHeight = (typeof images !== "undefined" && images.soul && images.soul.height) || 14;
     var oldX = soul.x;
     var oldY = soul.y;
 
@@ -47,18 +47,14 @@
 
     if (soul.x === oldX && soul.y === oldY) return;
 
-    // Clear the heart's previous position, restore any pellet underneath it,
-    // then draw the heart at its new position.
-    ctx.save();
-    ctx.fillStyle = "#000";
-    ctx.fillRect(oldX - 4, oldY - 4, heartWidth + 8, heartHeight + 8);
+    // Repaint the arena to erase the old heart position, then restore the pellets.
+    box.draw();
     if (battleInterface.pellets) {
       for (var i = 0; i < battleInterface.pellets.length; i++) {
         battleInterface.pellets[i].draw();
       }
     }
     soul.draw();
-    ctx.restore();
   }
 
   function onCanvasClick(event) {
