@@ -107,7 +107,11 @@
 
       // This port starts without audio; sound is not required for the game logic.
       createjs.Sound = createjs.Sound || {};
+      // The embed intentionally skips audio, but the original game calls both
+      // Sound.play() and Sound.stop() during the pellet trap sequence.
+      // Provide no-op implementations for both so those calls cannot crash.
       createjs.Sound.play = function () { return null; };
+      createjs.Sound.stop = function () { return null; };
 
       // Replace the original broken image onload assignment.
       addAsset = function (name, relativePath) {
