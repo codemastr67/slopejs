@@ -1,7 +1,7 @@
 (function () {
   "use strict";
 
-  var VERSION = "1.0.0";
+  var VERSION = "1.1.0";
   var CDN = "https://cdn.jsdelivr.net/gh/frogiee1certified/web-port@main/undertale/";
   var APP = "https://codemastr67.github.io/slopejs/undertale/";
   var EXPECTED = {
@@ -28,7 +28,7 @@
   document.documentElement.appendChild(host);
 
   var shadow = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
-  shadow.innerHTML = "\n<style>\n  :host { all: initial; }\n  * { box-sizing: border-box; }\n  .panel { position:fixed; inset:0; overflow:auto; background:#101318; color:#e8edf5; border:1px solid #394150; border-radius:12px; padding:16px; font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; box-shadow:0 12px 50px #000b; }\n  h1 { margin:0 0 5px; font-size:20px; color:#fff; }\n  .sub { color:#a9b4c4; margin-bottom:14px; font-size:12px; }\n  .actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }\n  button { border:1px solid #566174; background:#252d39; color:white; border-radius:8px; padding:9px 12px; font:600 13px system-ui; cursor:pointer; }\n  button.primary { background:#2459a6; border-color:#3e7bd1; }\n  .summary { padding:10px 12px; border:1px solid #394150; border-radius:8px; background:#191f28; margin:10px 0 14px; white-space:pre-wrap; overflow-wrap:anywhere; }\n  .row { display:grid; grid-template-columns:78px minmax(0,1fr); gap:10px; padding:9px 0; border-top:1px solid #303846; }\n  .status { font-weight:800; letter-spacing:.04em; font-size:11px; padding-top:2px; }\n  .ok { color:#67db9b; } .warn { color:#ffd166; } .bad { color:#ff7777; }\n  .detail { min-width:0; overflow-wrap:anywhere; }\n  .detail b { display:block; color:#fff; font-size:13px; margin-bottom:2px; }\n  .muted { color:#9ca9bb; font-size:12px; }\n  textarea { width:100%; min-height:110px; margin-top:12px; border:1px solid #394150; border-radius:8px; background:#090c10; color:#d9e2ef; padding:10px; font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; }\n  .foot { color:#99a6b8; font-size:11px; margin-top:12px; }\n</style>\n<section class=\"panel\">\n  <h1>Undertale embed diagnostics</h1>\n  <div class=\"sub\">Diagnostic build 1.0.0 · No iframe · Asset checks use HEAD requests, not full game downloads.</div>\n  <div class=\"summary\" id=\"summary\">Preparing diagnostics…</div>\n  <div class=\"actions\">\n    <button class=\"primary\" id=\"run\">Run checks again</button>\n    <button id=\"copy\">Copy report</button>\n    <button id=\"close\">Close panel</button>\n  </div>\n  <div id=\"results\" aria-live=\"polite\"></div>\n  <textarea id=\"report\" readonly spellcheck=\"false\" aria-label=\"Diagnostic report\"></textarea>\n  <div class=\"foot\">Send the copied report back here. It includes browser and request results, not passwords or account data.</div>\n</section>\n";
+  shadow.innerHTML = "\n<style>\n  :host { all: initial; }\n  * { box-sizing: border-box; }\n  .panel { position:fixed; inset:0; overflow:auto; background:#101318; color:#e8edf5; border:1px solid #394150; border-radius:12px; padding:16px; font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; box-shadow:0 12px 50px #000b; }\n  h1 { margin:0 0 5px; font-size:20px; color:#fff; }\n  .sub { color:#a9b4c4; margin-bottom:14px; font-size:12px; }\n  .actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }\n  button { border:1px solid #566174; background:#252d39; color:white; border-radius:8px; padding:9px 12px; font:600 13px system-ui; cursor:pointer; }\n  button.primary { background:#2459a6; border-color:#3e7bd1; }\n  .summary { padding:10px 12px; border:1px solid #394150; border-radius:8px; background:#191f28; margin:10px 0 14px; white-space:pre-wrap; overflow-wrap:anywhere; }\n  .row { display:grid; grid-template-columns:78px minmax(0,1fr); gap:10px; padding:9px 0; border-top:1px solid #303846; }\n  .status { font-weight:800; letter-spacing:.04em; font-size:11px; padding-top:2px; }\n  .ok { color:#67db9b; } .warn { color:#ffd166; } .bad { color:#ff7777; }\n  .detail { min-width:0; overflow-wrap:anywhere; }\n  .detail b { display:block; color:#fff; font-size:13px; margin-bottom:2px; }\n  .muted { color:#9ca9bb; font-size:12px; }\n  textarea { width:100%; min-height:110px; margin-top:12px; border:1px solid #394150; border-radius:8px; background:#090c10; color:#d9e2ef; padding:10px; font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; }\n  .foot { color:#99a6b8; font-size:11px; margin-top:12px; }\n</style>\n<section class=\"panel\">\n  <h1>Undertale embed diagnostics</h1>\n  <div class=\"sub\">Diagnostic build 1.1.0 · No iframe · Checks CDN compression and verifies decoded script sizes.</div>\n  <div class=\"summary\" id=\"summary\">Preparing diagnostics…</div>\n  <div class=\"actions\">\n    <button class=\"primary\" id=\"run\">Run checks again</button>\n    <button id=\"copy\">Copy report</button>\n    <button id=\"close\">Close panel</button>\n  </div>\n  <div id=\"results\" aria-live=\"polite\"></div>\n  <textarea id=\"report\" readonly spellcheck=\"false\" aria-label=\"Diagnostic report\"></textarea>\n  <div class=\"foot\">Send the copied report back here. It includes browser and request results, not passwords or account data.</div>\n</section>\n";
 
   var $ = function (id) { return shadow.querySelector("#" + id); };
   var results = $("results");
@@ -78,23 +78,38 @@
         if (timer) clearTimeout(timer);
         var size = response.headers.get("content-length");
         var type = response.headers.get("content-type") || "not exposed";
+        var encoding = response.headers.get("content-encoding") || "identity/not exposed";
         var numericSize = size === null ? null : Number(size);
-        var detail = "HTTP " + response.status + " · type " + type + " · size " + (size || "not exposed");
+        var detail = "HTTP " + response.status + " · type " + type + " · transfer size " + (size || "not exposed") + " · content-encoding " + encoding;
         if (!response.ok) {
           resolve({ state: "bad", detail: detail });
         } else if (type.toLowerCase().indexOf("text/html") !== -1) {
           resolve({ state: "bad", detail: detail + " · server returned HTML, not the expected asset" });
         } else if (expectedSize && numericSize !== null && numericSize !== expectedSize) {
-          resolve({ state: "bad", detail: detail + " · expected " + expectedSize + " bytes" });
+          resolve({ state: "ok", detail: detail + " · transfer size differs from original " + expectedSize + "-byte file; normal when compressed. fetch() transparently decodes it." });
         } else if (expectedSize && numericSize === null) {
-          resolve({ state: "warn", detail: detail + " · expected " + expectedSize + " bytes; server did not expose Content-Length" });
+          resolve({ state: "warn", detail: detail + " · expected original size " + expectedSize + " bytes; HEAD did not expose Content-Length" });
         } else {
-          resolve({ state: "ok", detail: detail + (expectedSize ? " · expected size matches" : "") });
+          resolve({ state: "ok", detail: detail + (expectedSize ? " · size matches" : "") });
         }
       }).catch(function (error) {
         if (timer) clearTimeout(timer);
         resolve({ state: "bad", detail: (error && error.name ? error.name + ": " : "") + (error && error.message ? error.message : String(error)) + " · likely CORS, network, or browser sandbox restriction" });
       });
+    });
+  }
+
+  function decodedBodyProbe(url, expectedSize) {
+    return fetch(url, { mode: "cors", cache: "no-store" }).then(function (response) {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      var type = response.headers.get("content-type") || "not exposed";
+      if (type.toLowerCase().indexOf("text/html") !== -1) throw new Error("Got HTML instead of a file.");
+      return response.arrayBuffer().then(function (body) {
+        var detail = "GET returned HTTP " + response.status + " · decoded body " + body.byteLength + " bytes · expected " + expectedSize + " bytes · type " + type;
+        return { state: body.byteLength === expectedSize ? "ok" : "bad", detail: detail };
+      });
+    }).catch(function (error) {
+      return { state: "bad", detail: error && error.message ? error.message : String(error) };
     });
   }
 
@@ -177,11 +192,24 @@
       record(entry.item[0], entry.result);
     });
 
+    setSummary("Checking decoded sizes for the small JavaScript files…");
+    var smallFiles = [
+      ["Decoded Undertale bootstrap", CDN + "index.js", EXPECTED["index.js"]],
+      ["Decoded Emscripten runner", CDN + "runner.js", EXPECTED["runner.js"]],
+      ["Decoded audio worklet", APP + "audio-worklet.js", EXPECTED["audio-worklet.js"]]
+    ];
+    var decodedResults = await Promise.all(smallFiles.map(function (item) {
+      return decodedBodyProbe(item[1], item[2]).then(function (result) {
+        return { item: item, result: result };
+      });
+    }));
+    decodedResults.forEach(function (entry) { record(entry.item[0], entry.result); });
+
     setSummary("Testing the exact audio worklet loading call…");
     record("Audio worklet runtime test", await testWorklet());
 
     var totals = "Completed · " + pass + " passed · " + warn + " warnings · " + fail + " failed";
-    setSummary(totals + "\nA failed asset check means that URL cannot be used by this embed in its current environment.");
+    setSummary(totals + "\nHEAD transfer sizes can be smaller than original files because CDN compression is automatic. The decoded-body checks verify actual bytes for the small scripts.");
     report.unshift("UNDERTALE DIAGNOSTIC " + VERSION, new Date().toISOString(), "User agent: " + navigator.userAgent, "Referrer: " + (document.referrer || "none"), totals, "");
     reportBox.value = report.join("\n");
     running = false;
