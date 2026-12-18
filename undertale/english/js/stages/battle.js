@@ -322,27 +322,49 @@ function BattleInterface() {
     };
 
     self.drawPellets = function(){
-        self.initPellets();
+        try {
+            if (!images.pellet || !images.pellet.complete || !images.pellet.naturalWidth) {
+                throw new Error("The pellet sprite image is not loaded.");
+            }
+            self.initPellets();
 
-        var counter = 0;
-        var timer = setInterval(function(){
-            if (counter < 25){
-                ctx.clearRect(0, 0, canvasWidth, canvasHeight);
-                self.flowey.floweyPortrait.draw();
-                self.box.draw();
-                self.soul.draw();
-                self.statusBar.draw();
-                for (var p in self.pellets) {
-                    self.pellets[p].spreadOut();
-                    self.pellets[p].draw();
-                } counter++;
+            var counter = 0;
+            var timer = setInterval(function(){
+                try {
+                    if (counter < 25){
+                        ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+                        self.flowey.floweyPortrait.draw();
+                        self.box.draw();
+                        self.soul.draw();
+                        self.statusBar.draw();
+                        for (var p in self.pellets) {
+                            self.pellets[p].spreadOut();
+                            self.pellets[p].draw();
+                        }
+                        counter++;
+                    }
+                    else {
+                        for (var p in self.pellets) self.pellets[p].rotating();
+                    }
+                    if (self.stopRotatePellets) clearInterval(timer);
+                } catch (error) {
+                    clearInterval(timer);
+                    if (window.undertaleReport) {
+                        window.undertaleReport("Bullet animation error: " +
+                            (error && error.stack ? error.stack : String(error)), true);
+                    } else {
+                        throw error;
+                    }
+                }
+            }, 50);
+        } catch (error) {
+            if (window.undertaleReport) {
+                window.undertaleReport("Bullet setup error: " +
+                    (error && error.stack ? error.stack : String(error)), true);
+            } else {
+                throw error;
             }
-            else {
-                for (var p in self.pellets)
-                    self.pellets[p].rotating();
-            }
-            if (self.stopRotatePellets) clearInterval(timer);
-        }, 50);
+        }
     };
 
     self.dropPellets = function(){
