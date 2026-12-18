@@ -666,6 +666,7 @@ function Pellet(_x, _y){
     self.size = 10;
     self.angle = 0;
     self.accel = 2;
+    self.accelCtr = 0;
 
     self.spreadOut = function(){
         self.accel *= 1.1;
