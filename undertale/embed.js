@@ -145,6 +145,9 @@
       await loadScript(BASE + "index.js");
       if (!window.Module) throw new Error("Undertale index.js did not create its Module runtime.");
 
+      // Match the working diagnostic launcher: discard Google Sites host query args.
+      if (Array.isArray(window.Module.arguments)) window.Module.arguments = [];
+
       // Preload and size-check Emscripten binaries, then hand them to the runtime
       // directly. This avoids a second independent relative-URL lookup inside runner.js.
       var runnerData = await loadRuntimeBinary("runner.data", 11528658);
