@@ -30,7 +30,7 @@
   var shadow = host.attachShadow ? host.attachShadow({ mode: "open" }) : host;
   shadow.innerHTML = "\n<style>\n  :host { all: initial; }\n  * { box-sizing: border-box; }\n  .panel { position:fixed; inset:0; overflow:auto; background:#101318; color:#e8edf5; border:1px solid #394150; border-radius:12px; padding:16px; font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif; box-shadow:0 12px 50px #000b; }\n  h1 { margin:0 0 5px; font-size:20px; color:#fff; }\n  .sub { color:#a9b4c4; margin-bottom:14px; font-size:12px; }\n  .actions { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }\n  button { border:1px solid #566174; background:#252d39; color:white; border-radius:8px; padding:9px 12px; font:600 13px system-ui; cursor:pointer; }\n  button.primary { background:#2459a6; border-color:#3e7bd1; }\n  .summary { padding:10px 12px; border:1px solid #394150; border-radius:8px; background:#191f28; margin:10px 0 14px; white-space:pre-wrap; overflow-wrap:anywhere; }\n  .row { display:grid; grid-template-columns:78px minmax(0,1fr); gap:10px; padding:9px 0; border-top:1px solid #303846; }\n  .status { font-weight:800; letter-spacing:.04em; font-size:11px; padding-top:2px; }\n  .ok { color:#67db9b; } .warn { color:#ffd166; } .bad { color:#ff7777; }\n  .detail { min-width:0; overflow-wrap:anywhere; }\n  .detail b { display:block; color:#fff; font-size:13px; margin-bottom:2px; }\n  .muted { color:#9ca9bb; font-size:12px; }\n  textarea { width:100%; min-height:110px; margin-top:12px; border:1px solid #394150; border-radius:8px; background:#090c10; color:#d9e2ef; padding:10px; font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace; }\n  .foot { color:#99a6b8; font-size:11px; margin-top:12px; }\n</style>\n<section class=\"panel\">\n  <h1>Undertale embed diagnostics</h1>\n  <div class=\"sub\">Diagnostic build 1.0.0 · No iframe · Asset checks use HEAD requests, not full game downloads.</div>\n  <div class=\"summary\" id=\"summary\">Preparing diagnostics…</div>\n  <div class=\"actions\">\n    <button class=\"primary\" id=\"run\">Run checks again</button>\n    <button id=\"copy\">Copy report</button>\n    <button id=\"close\">Close panel</button>\n  </div>\n  <div id=\"results\" aria-live=\"polite\"></div>\n  <textarea id=\"report\" readonly spellcheck=\"false\" aria-label=\"Diagnostic report\"></textarea>\n  <div class=\"foot\">Send the copied report back here. It includes browser and request results, not passwords or account data.</div>\n</section>\n";
 
-  var $ = function (id) { return shadow.getElementById(id); };
+  var $ = function (id) { return shadow.querySelector("#" + id); };
   var results = $("results");
   var summary = $("summary");
   var reportBox = $("report");
@@ -143,13 +143,13 @@
       detail: "URL " + location.href + " · viewport " + innerWidth + "×" + innerHeight + " · secure context " + isSecureContext + " · visibility " + document.visibilityState
     });
 
-    checkApi("Fetch API", typeof fetch === "function");
-    checkApi("Blob + object URLs", typeof Blob === "function" && !!(window.URL && URL.createObjectURL));
-    checkApi("WebAssembly", typeof WebAssembly === "object" && WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0])));
-    checkApi("WebGL 1", !!(function () { try { var c = document.createElement("canvas"); return c.getContext("webgl") || c.getContext("experimental-webgl"); } catch (_) { return null; } })(), "The game uses a WebGL canvas.");
-    checkApi("WebGL 2", !!(function () { try { var c = document.createElement("canvas"); return c.getContext("webgl2"); } catch (_) { return null; } })(), "WebGL 2 is tested separately; WebGL 1 may still be sufficient.");
-    checkApi("ResizeObserver", typeof ResizeObserver === "function");
-    checkApi("AudioWorklet API", !!((window.AudioContext || window.webkitAudioContext) && (window.AudioContext || window.webkitAudioContext).prototype && "audioWorklet" in (window.AudioContext || window.webkitAudioContext).prototype), "The game calls audioWorklet.addModule() only when microphone capture is requested.");
+    record("Fetch API", { state: typeof fetch === "function" ? "ok" : "bad", detail: typeof fetch === "function" ? "Available." : "Required to download game files." });
+    record("Blob + object URLs", { state: typeof Blob === "function" && !!(window.URL && URL.createObjectURL) ? "ok" : "bad", detail: "Used to combine the split game-data files." });
+    record("WebAssembly", { state: typeof WebAssembly === "object" && WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0])) ? "ok" : "bad", detail: "The runtime needs WebAssembly support." });
+    record("WebGL 1", { state: !!(function () { try { var c = document.createElement("canvas"); return c.getContext("webgl") || c.getContext("experimental-webgl"); } catch (_) { return null; } })() ? "ok" : "bad", detail: "The game uses a WebGL canvas." });
+    record("WebGL 2", { state: !!(function () { try { var c = document.createElement("canvas"); return c.getContext("webgl2"); } catch (_) { return null; } })() ? "ok" : "warn", detail: "WebGL 2 is optional; WebGL 1 is the important check." });
+    record("ResizeObserver", { state: typeof ResizeObserver === "function" ? "ok" : "warn", detail: "Used for canvas resizing; browsers without it may still run the game." });
+    record("AudioWorklet API", { state: !!((window.AudioContext || window.webkitAudioContext) && (window.AudioContext || window.webkitAudioContext).prototype && "audioWorklet" in (window.AudioContext || window.webkitAudioContext).prototype) ? "ok" : "warn", detail: "Only needed for the game's microphone/audio-capture feature, not normal gameplay." });
     record("Frame sandbox", {
       state: topLevel ? "ok" : "warn",
       detail: topLevel ? "Not inside another frame." : "Embedded frame detected. This is expected in Google Sites; the browser may still restrict APIs inside this frame."
