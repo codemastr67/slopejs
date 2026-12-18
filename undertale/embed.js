@@ -3,7 +3,8 @@
 
   var BASE = "https://cdn.jsdelivr.net/gh/frogiee1certified/web-port@main/undertale/";
   var APP_BASE = "https://codemastr67.github.io/slopejs/undertale/";
-  var PART_COUNT = 7;
+  var PART_SIZES = [19295165, 19295165, 19295165, 19295165, 19295165, 19295165, 19295159];
+  var PART_COUNT = PART_SIZES.length;
   var body = document.body;
 
   document.title = "UNDERTALE";
@@ -75,8 +76,8 @@
         throw new Error("Game data part " + i + " returned HTML instead of binary data.");
       }
       var chunk = await response.arrayBuffer();
-      if (chunk.byteLength < 1024 * 1024) {
-        throw new Error("Game data part " + i + " was unexpectedly small (" + chunk.byteLength + " bytes).");
+      if (chunk.byteLength !== PART_SIZES[i - 1]) {
+        throw new Error("Game data part " + i + " had " + chunk.byteLength + " bytes; expected " + PART_SIZES[i - 1] + ".");
       }
       buffers.push(chunk);
     }
