@@ -64,6 +64,19 @@
     });
   }
 
+  async function loadRuntimeBinary(name, expectedSize) {
+    setStage("Downloading " + name + "…");
+    var response = await fetch(BASE + name, { mode: "cors", cache: "force-cache" });
+    if (!response.ok) throw new Error(name + " returned HTTP " + response.status + ".");
+    var contentType = (response.headers.get("content-type") || "").toLowerCase();
+    if (contentType.indexOf("text/html") !== -1) throw new Error(name + " returned HTML instead of binary data.");
+    var buffer = await response.arrayBuffer();
+    if (buffer.byteLength !== expectedSize) {
+      throw new Error(name + " had " + buffer.byteLength + " bytes; expected " + expectedSize + ".");
+    }
+    return buffer;
+  }
+
   async function mergeGameData() {
     var buffers = [];
     for (var i = 1; i <= PART_COUNT; i++) {
@@ -131,6 +144,11 @@
       setStage("Starting Undertale runtime…");
       await loadScript(BASE + "index.js");
 
+      // Preload and size-check Emscripten binaries, then hand them to the runtime
+      // directly. This avoids a second independent relative-URL lookup inside runner.js.
+      var runnerData = await loadRuntimeBinary("runner.data", 11528658);
+      var runnerWasm = await loadRuntimeBinary("runner.wasm", 5467754);
+
       // Emscripten loads the data package and WASM relative to Module.locateFile.
       // Keep those requests on the same CDN base. The Undertale mirror omits the
       // audio worklet, so load the exact manifest-matching shared copy from this repo.
@@ -143,6 +161,10 @@
         if (file.charAt(0) === "/") file = file.slice(1);
         return BASE + file;
       };
+      module.getPreloadedPackage = function (url) {
+        return String(url).slice(-"runner.data".length) === "runner.data" ? runnerData : null;
+      };
+      module.wasmBinary = new Uint8Array(runnerWasm);
 
       function revealCanvas() {
         if (!canvas) return;
