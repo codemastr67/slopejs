@@ -666,25 +666,18 @@ function Pellet(_x, _y){
     self.size = 10;
     self.angle = 0;
     self.accel = 2;
-    self.accelCtr = 0;
 
     self.spreadOut = function(){
-        self.accel *= 1.1;
-        self.accelCtr++;
-        if (self.x < self.xt){
-            var diff = self.xt - self.x;
-            if (self.accel < diff) self.x += self.accel;
-            else self.x += self.accel % diff;
+        // Move each pellet toward its target with bounded steps.
+        self.accel = Math.min((self.accel || 2) * 1.1, 12);
+        var dx = self.xt - self.x;
+        var dy = self.yt - self.y;
+
+        if (Math.abs(dx) > 0.5) {
+            self.x += (dx < 0 ? -1 : 1) * Math.min(Math.abs(dx), self.accel);
         }
-        else if (self.x > self.xt){
-            var diff = self.xt - self.x;
-            if (self.accel < diff) self.x -= self.accel;
-            else self.x -= self.accel % diff;
-        }
-        if (self.y < self.yt){
-            var diff = self.yt - self.y;
-            if (self.accel < diff) self.y += self.accel+4;
-            else self.y += self.accel % diff;
+        if (Math.abs(dy) > 0.5) {
+            self.y += (dy < 0 ? -1 : 1) * Math.min(Math.abs(dy), self.accel + 4);
         }
     };
 
