@@ -346,6 +346,8 @@ function BattleInterface() {
                     else {
                         for (var p in self.pellets) self.pellets[p].rotating();
                     }
+                    // Keep the SOUL visible above the rotating pellets while the player moves it.
+                    if (curStage === "struggling") self.soul.draw();
                     if (self.stopRotatePellets) clearInterval(timer);
                 } catch (error) {
                     clearInterval(timer);
