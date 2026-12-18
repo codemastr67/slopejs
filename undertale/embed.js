@@ -98,6 +98,26 @@
 
       if (status) status.textContent = "Starting Undertale…";
       await loadScript(BASE + "index.js");
+
+      // Emscripten loads the data package and WASM relative to Module.locateFile.
+      // Keep those requests on the same CDN base. The Undertale mirror omits the
+      // audio worklet, so load the exact manifest-matching shared copy from this repo.
+      if (!window.Module) throw new Error("Undertale index.js did not create its Module runtime.");
+      window.Module.locateFile = function (path) {
+        if (path === "audio-worklet.js") {
+          return "https://codemastr67.github.io/slopejs/undertale/audio-worklet.js";
+        }
+        return BASE + path;
+      };
+
+      // Show Emscripten startup errors in the embed instead of leaving a silent black canvas.
+      var originalPrintErr = window.Module.printErr;
+      window.Module.printErr = function (message) {
+        if (typeof originalPrintErr === "function") originalPrintErr.call(window.Module, message);
+        var value = String(message || "");
+        if (/error|failed|abort|exception|unreachable/i.test(value)) showError("Runtime: " + value);
+      };
+
       await loadScript(BASE + "runner.js");
     } catch (error) {
       showError(error && error.message ? error.message : String(error));

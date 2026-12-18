@@ -12,6 +12,10 @@ This replaces the previous story-only Undertale page and the broken redirect to 
 
 The embed creates the game's canvas and loading UI directly in the Google Sites embed document. It downloads the seven split `game.unx` data segments, combines them into a Blob, then loads the original game runtime and WASM assets. It does not create an iframe, navigate to another website, or show an external-page fallback.
 
+The seven split game-data files, runner JavaScript, WASM, and data package are served from this public mirror. The required audio worklet was missing from the mirror's Undertale folder, so the exact matching worklet (verified against the port's MD5 manifest) is stored in this repository and loaded locally:
+
+- `audio-worklet.js` — MD5 `e8f1e8db8cf996f8715a6f2164c2e44e`
+
 The game data/runtime are served from this public mirror:
 https://github.com/frogiee1certified/web-port/tree/main/undertale
 
