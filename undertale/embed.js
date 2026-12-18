@@ -143,6 +143,7 @@
 
       setStage("Starting Undertale runtime…");
       await loadScript(BASE + "index.js");
+      if (!window.Module) throw new Error("Undertale index.js did not create its Module runtime.");
 
       // Preload and size-check Emscripten binaries, then hand them to the runtime
       // directly. This avoids a second independent relative-URL lookup inside runner.js.
@@ -150,11 +151,10 @@
       var runnerWasm = await loadRuntimeBinary("runner.wasm", 5467754);
 
       // Emscripten loads the data package and WASM relative to Module.locateFile.
-      // Keep those requests on the same CDN base. The Undertale mirror omits the
-      // audio worklet, so load the exact manifest-matching shared copy from this repo.
-      if (!window.Module) throw new Error("Undertale index.js did not create its Module runtime.");
+      // Keep runtime requests on the CDN base; the audio worklet is hosted in this repo.
       var module = window.Module;
       var canvas = document.getElementById("canvas");
+      var loading = document.querySelector(".loading");
       module.locateFile = function (path) {
         var file = String(path);
         if (file === "audio-worklet.js") return APP_BASE + file;
@@ -171,6 +171,7 @@
         canvas.style.display = "block";
         canvas.style.opacity = "1";
         canvas.classList.add("active");
+        if (loading) loading.style.display = "none";
       }
 
       // The original canvas CSS starts at opacity:0. Make sure it cannot remain
@@ -207,7 +208,7 @@
       };
 
       await loadScript(BASE + "runner.js");
-      setStage("Runtime script loaded; waiting for Undertale to start…");
+      window.__undertaleRunnerScriptLoaded = true;
     } catch (error) {
       showError(error && error.message ? error.message : String(error));
     }
