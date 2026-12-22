@@ -245,13 +245,14 @@ body{font-family:Roboto,Arial,sans-serif}
       p.set('q', query);
       return `${API}/search?${p}`;
     }
+    if (mode === 'recent') return `${FALLBACK_API}/recent?${p}`;
+    if (mode === 'best') { p.set('q','us'); return `${FALLBACK_API}/best?${p}`; }
     return `${API}/feed?${p}`;
   }
   function fallbackURL(mode, query, page) {
     const p = new URLSearchParams({page:String(page)});
     if (mode === 'search') { p.set('q',query); return `${FALLBACK_API}/search?${p}`; }
-    if (mode === 'recent') return `${FALLBACK_API}/recent?${p}`;
-    if (mode === 'best') { p.set('q','us'); return `${FALLBACK_API}/best?${p}`; }
+    if (mode === 'recent' || mode === 'best') return `${API}/feed?${p}`;
     p.set('q','us');
     return `${FALLBACK_API}/trending?${p}`;
   }
