@@ -15,12 +15,12 @@
   shadow.appendChild(status);
 
   function scopeStylesheet(css) {
-    return css.replace(/(^|})\\s*([^{}]+)\\{/g, (whole, boundary, selector) => {
+    return css.replace(/(^|})\s*([^{}]+)\{/g, (whole, boundary, selector) => {
       if (selector.trim().startsWith('@')) return whole;
       const scoped = selector.split(',').map(part => {
         let value = part;
-        value = value.replace(/^(\\s*)(?:html|body|:root)\\b/i, '$1:host');
-        value = value.replace(/(\\s+)(?:html|body|:root)\\b/gi, '$1:host');
+        value = value.replace(/^(\s*)(?:html|body|:root)\b/i, '$1:host');
+        value = value.replace(/(\s+)(?:html|body|:root)\b/gi, '$1:host');
         return value;
       }).join(',');
       return boundary + scoped + '{';
