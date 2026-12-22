@@ -56,7 +56,7 @@
       shadow.appendChild(pageContent);
 
       const appScript = document.createElement('script');
-      appScript.src = appURL + '?v=4';
+      appScript.src = appURL + '?v=5';
       appScript.async = false;
       appScript.__myinstantsRoot = shadow;
       appScript.addEventListener('error', () => {
