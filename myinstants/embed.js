@@ -1,98 +1,125 @@
 (() => {
   'use strict';
+
   const loader = document.currentScript;
   if (!loader || !loader.src) return;
 
+  // Use the same host, Shadow DOM, page import, and inline app execution
+  // sequence as the successful Inline Diagnostic 2.0.
   const host = document.createElement('div');
   host.setAttribute('data-myinstants-embed', 'true');
-  host.style.cssText = 'display:block;width:100%;min-height:640px;background:#222!important;color:#e1e1e1!important;color-scheme:dark;';
+  host.style.cssText = 'display:block;width:100%;min-height:700px;box-sizing:border-box;background:#222!important;color:#eee!important;color-scheme:dark!important;';
   loader.insertAdjacentElement('afterend', host);
 
   const shadow = host.attachShadow({mode:'open'});
-  const status = document.createElement('div');
-  status.textContent = 'Loading MyInstants sound library…';
-  status.style.cssText = 'padding:14px;background:#222!important;color:#e1e1e1!important;font:14px Arial,sans-serif;';
-  shadow.appendChild(status);
+  const loading = document.createElement('div');
+  loading.textContent = 'Loading MyInstants sound library…';
+  loading.style.cssText = 'box-sizing:border-box;width:100%;padding:14px;background:#222!important;color:#eee!important;font:14px Arial,sans-serif;';
+  shadow.appendChild(loading);
 
-  function scopeStylesheet(css) {
-    return css.replace(/(^|})\s*([^{}]+)\{/g, (whole, boundary, selector) => {
-      if (selector.trim().startsWith('@')) return whole;
-      const scoped = selector.split(',').map(part => {
-        let value = part;
-        value = value.replace(/^(\s*)(?:html|body|:root)\b/i, '$1:host');
-        value = value.replace(/(\s+)(?:html|body|:root)\b/gi, '$1:host');
-        return value;
+  const base = 'https://raw.githubusercontent.com/codemastr67/slopejs/main/myinstants/';
+
+  function scopeCSS(css) {
+    return css.replace(/(^|})\s*([^{}]+)\{/g, function (all, before, selector) {
+      if (selector.trim().startsWith('@')) return all;
+      const scoped = selector.split(',').map(function (part) {
+        return part
+          .replace(/^(\s*)(?:html|body|:root)\b/i, '$1:host')
+          .replace(/(\s+)(?:html|body|:root)\b/gi, '$1:host');
       }).join(',');
-      return boundary + scoped + '{';
+      return before + scoped + '{';
     });
   }
 
-  const baseURL = 'https://raw.githubusercontent.com/codemastr67/slopejs/main/myinstants/';
-  const pageURL = baseURL + 'index.html';
-  const appURL = baseURL + 'app.js';
+  function showFailure(message) {
+    loading.textContent = 'MyInstants could not load: ' + message;
+    loading.style.setProperty('color', '#ff7777', 'important');
+    loading.style.setProperty('background', '#222', 'important');
+    if (!loading.isConnected) shadow.appendChild(loading);
+  }
 
-  fetch(pageURL, {mode:'cors',cache:'no-store'})
-    .then(response => {
-      if (!response.ok) throw new Error('Page fetch failed: HTTP ' + response.status);
+  fetch(base + 'index.html?embed=' + Date.now(), {cache:'no-store'})
+    .then(function (response) {
+      if (!response.ok) throw new Error('index.html returned HTTP ' + response.status);
       return response.text();
     })
-    .then(source => {
-      const page = new DOMParser().parseFromString(source, 'text/html');
-      const pageContent = document.createElement('div');
-      pageContent.className = 'myinstants-embed-content';
-      pageContent.style.cssText = 'display:block;width:100%;min-height:640px;background:#222!important;color:#e1e1e1!important;color-scheme:dark;';
+    .then(function (html) {
+      const parsed = new DOMParser().parseFromString(html, 'text/html');
 
-      page.head.querySelectorAll('style').forEach(original => {
+      const pageWrap = document.createElement('div');
+      pageWrap.className = 'mi-page-wrap';
+      pageWrap.style.cssText = 'display:block!important;width:100%!important;min-height:700px!important;background:#222!important;color:#eee!important;color-scheme:dark!important;';
+
+      const styles = [];
+      parsed.head.querySelectorAll('style').forEach(function (original) {
         const style = document.createElement('style');
-        style.textContent = scopeStylesheet(original.textContent || '');
-        shadow.appendChild(style);
+        style.textContent = scopeCSS(original.textContent || '');
+        styles.push(style);
       });
 
       const forcedTheme = document.createElement('style');
-      forcedTheme.textContent = ':host{display:block!important;min-height:640px!important;background:#222!important;color:#e1e1e1!important;color-scheme:dark!important}.myinstants-embed-content{display:block!important;min-height:640px!important;background:#222!important;color:#e1e1e1!important}#content{background:#15202b!important;color:#e1e1e1!important;min-height:100vh!important}.bg-bar,footer{background:#1e2732!important;color:#e1e1e1!important}';
-      shadow.appendChild(forcedTheme);
+      forcedTheme.textContent =
+        ':host{display:block!important;min-height:700px!important;background:#222!important;color:#eee!important;color-scheme:dark!important}' +
+        '.mi-page-wrap{display:block!important;min-height:700px!important;background:#222!important;color:#eee!important}' +
+        '#content{background:#15202b!important;color:#eee!important;min-height:100vh!important}' +
+        '.bg-bar,footer{background:#1e2732!important;color:#eee!important}';
+      styles.push(forcedTheme);
 
-      Array.from(page.body.childNodes).forEach(node => {
+      Array.from(parsed.body.childNodes).forEach(function (node) {
         if (node.nodeType === 1 && node.tagName === 'SCRIPT') return;
-        pageContent.appendChild(document.importNode(node, true));
+        pageWrap.appendChild(document.importNode(node, true));
       });
 
-      const styleNodes = Array.from(shadow.childNodes).filter(node => node.nodeType === 1 && node.tagName === 'STYLE');
-      shadow.replaceChildren(...styleNodes);
-      shadow.appendChild(forcedTheme);
-      shadow.appendChild(pageContent);
+      // Exact ordering used by the working diagnostic: all imported CSS,
+      // then the explicit dark override, then the imported page markup.
+      shadow.replaceChildren.apply(shadow, styles.concat([pageWrap]));
 
-      const importedContent = pageContent.querySelector('#content');
-      if (importedContent) {
-        importedContent.style.setProperty('background-color', '#15202b', 'important');
-        importedContent.style.setProperty('color', '#e1e1e1', 'important');
-        importedContent.style.setProperty('min-height', '100vh', 'important');
+      const content = shadow.querySelector('#content');
+      if (content) {
+        content.style.setProperty('background-color', '#15202b', 'important');
+        content.style.setProperty('color', '#eee', 'important');
+        content.style.setProperty('min-height', '100vh', 'important');
       }
-      const importedNav = pageContent.querySelector('.bg-bar');
-      if (importedNav) importedNav.style.setProperty('background-color', '#1e2732', 'important');
 
-      status.textContent = 'Loading sound catalogue…';
-      shadow.appendChild(status);
+      const nav = shadow.querySelector('.bg-bar');
+      if (nav) nav.style.setProperty('background-color', '#1e2732', 'important');
 
-      // Fetch the application as text and execute it inline. This avoids
-      // the external script-loading failure observed in Google Sites embeds.
-      return fetch(appURL + '?v=8', {mode:'cors',cache:'no-store'})
-        .then(response => {
-          if (!response.ok) throw new Error('App fetch failed: HTTP ' + response.status);
+      const footer = shadow.querySelector('footer');
+      if (footer) {
+        footer.style.setProperty('background-color', '#1e2732', 'important');
+        footer.style.setProperty('color', '#c5cbd2', 'important');
+      }
+
+      loading.textContent = 'Loading sound catalogue…';
+      shadow.appendChild(loading);
+
+      // Match Diagnostic 2.0: fetch app.js as text and inject it as an
+      // inline script with the Shadow Root attached to document.currentScript.
+      return fetch(base + 'app.js?embed=' + Date.now(), {cache:'no-store'})
+        .then(function (response) {
+          if (!response.ok) throw new Error('app.js returned HTTP ' + response.status);
           return response.text();
         })
-        .then(appSource => {
+        .then(function (appSource) {
           const appScript = document.createElement('script');
           appScript.type = 'text/javascript';
           appScript.__myinstantsRoot = shadow;
           appScript.textContent = appSource;
           document.head.appendChild(appScript);
-          status.remove();
+          loading.remove();
         });
     })
-    .catch(error => {
-      status.textContent = 'MyInstants could not load: ' + (error && error.message ? error.message : 'network error');
-      status.style.color = '#ff7777';
-      shadow.appendChild(status);
+    .catch(function (error) {
+      showFailure(error && error.message ? error.message : String(error));
     });
+
+  window.addEventListener('error', function (event) {
+    if (event.filename && event.filename.indexOf('app.js') !== -1) {
+      showFailure(event.message || 'Application script error');
+    }
+  });
+  window.addEventListener('unhandledrejection', function (event) {
+    const reason = event.reason && event.reason.message ? event.reason.message : String(event.reason || 'Unknown error');
+    showFailure(reason);
+  });
 })();
