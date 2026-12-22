@@ -107,7 +107,7 @@ body{font-family:Roboto,Arial,sans-serif}
  <div id="content">
   <div id="breadcrumbs"><ol><li><a class="link-secondary" href="#" id="crumb-home">Myinstants</a> &gt;</li><li><span id="crumb-current">Trending in United States</span></li></ol></div>
   <div id="sound-toolbar">
-   <div class="toolbar-left"><div class="sound-count" id="sound-count">Loading sounds…</div><span id="source-label">Live MyInstants catalogue</span><label class="profanity-toggle" title="Hides sound listings with profanity in their names or catalogue details"><input id="profanity-filter" type="checkbox" checked><span>Profanity filter</span></label></div>
+   <div class="toolbar-left"><div class="sound-count" id="sound-count">Loading sounds…</div><span id="source-label">Live MyInstants catalogue</span><label class="profanity-toggle" title="Hides listings with profanity in their names or catalogue details"><input id="profanity-filter" type="checkbox" checked><span>Profanity filter</span></label></div>
    <div class="toolbar-right page-switch" aria-label="Sound source"><button class="page-chip active" data-mode="trending" type="button">Trending</button><button class="page-chip" data-mode="recent" type="button">Just added</button><button class="page-chip" data-mode="best" type="button">Best of all time</button><button class="page-chip" data-mode="favorites" type="button">Favorites</button></div>
   </div>
   <div id="load-status" role="status" aria-live="polite">Connecting to the live sound catalogue…</div>
@@ -115,7 +115,7 @@ body{font-family:Roboto,Arial,sans-serif}
   <div id="instants_container"><div class="instants result-page" id="sound-grid" aria-live="polite"></div></div>
   <div hidden id="no-results">No sounds found. Try another search.</div>
   <div id="pagination"><button class="page-chip" id="prev-page" type="button" disabled>← Previous</button><span class="page-label" id="page-label">Page 1</span><button class="page-chip" id="next-page" type="button" disabled>Next →</button></div>
-  <div id="library-note">Sounds stream directly from MyInstants. The profanity filter screens sound names and catalogue metadata, not the audio itself; clips with clean titles may still contain explicit speech.</div>
+  <div id="library-note">Sounds stream directly from MyInstants. The filter checks names and catalogue metadata, not spoken audio; clips with clean titles may still contain profanity.</div>
   <div aria-live="polite" id="toast" role="status"></div>
   <footer class="local-footer">Standalone MyInstants browser · No ads, ad scripts, or tracking · Audio streams from MyInstants</footer>
  </div>
@@ -123,22 +123,49 @@ body{font-family:Roboto,Arial,sans-serif}
 <script>
 (() => {
   'use strict';
-  const root = document.currentScript?.__myinstantsRoot || document.currentScript?.getRootNode?.() || document;
-  const byId = id => root.getElementById ? root.getElementById(id) : root.querySelector('#' + id);
+  const profanityFilterKey = 'myinstants_profanity_filter_v1';
+  const PROFANITY_TERMS = [
+    'fuck','fucks','fucked','fucker','fuckers','fucking','fuckin','fck','motherfucker','motherfuckers',
+    'shit','shits','shitty','shitting','sht','bullshit','bullshitting','horseshit','wtf','stfu',
+    'bitch','bitches','bitchy','bitching','btch','bch','sonofabitch',
+    'ass','asshole','assholes','dumbass','dumbasses','jackass','jackasses','badass',
+    'bastard','bastards','cunt','cunts','dick','dicks','dickhead','dickheads','dck',
+    'cock','cocks','cocksucker','pussy','pussies','whore','whores','slut','sluts',
+    'nigger','niggers','nigga','niggas','faggot','faggots','fag','fags',
+    'twat','wanker','wankers','prick','pricks','piss','pissed','pissing',
+    'damn','goddamn','hell','crap'
+  ];
+  let profanityFilterEnabled = true;
+  try {
+    const saved = localStorage.getItem(profanityFilterKey);
+    if (saved !== null) profanityFilterEnabled = saved === 'true';
+  } catch {}
+  function containsProfanity(value) {
+    const normalized = String(value ?? '')
+      .normalize('NFKD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .replace(/[013457@$]/g, c => ({'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s'}[c] || c))
+      .replace(/(.)\1{2,}/g, '$1');
+    return PROFANITY_TERMS.some(term => {
+      const separated = term.split('').join('[^a-z0-9]*');
+      return new RegExp('(^|[^a-z0-9])' + separated + '(?:$|[^a-z0-9])', 'i').test(normalized);
+    });
+  }
   const API = 'https://myinstants-api.page.gd';
   const FALLBACK_API = 'https://myinstants.thakur.dev/api';
   const MY = 'https://www.myinstants.com';
-  const grid = byId('sound-grid');
-  const searchForm = byId('local-search-form');
+  const grid = document.getElementById('sound-grid');
+  const searchForm = document.getElementById('local-search-form');
   const searchInput = searchForm.querySelector('input[name="name"]');
-  const statusEl = byId('load-status');
-  const countEl = byId('sound-count');
-  const pageLabel = byId('page-label');
-  const prevBtn = byId('prev-page');
-  const nextBtn = byId('next-page');
-  const noResults = byId('no-results');
-  const toast = byId('toast');
-  const currentPlayer = byId('current-player');
+  const statusEl = document.getElementById('load-status');
+  const countEl = document.getElementById('sound-count');
+  const pageLabel = document.getElementById('page-label');
+  const prevBtn = document.getElementById('prev-page');
+  const nextBtn = document.getElementById('next-page');
+  const noResults = document.getElementById('no-results');
+  const toast = document.getElementById('toast');
+  const currentPlayer = document.getElementById('current-player');
   const favoritesKey = 'myinstants_live_favorites_v1';
   let favorites = new Map();
   try { favorites = new Map(JSON.parse(localStorage.getItem(favoritesKey) || '[]')); } catch {}
@@ -158,35 +185,6 @@ body{font-family:Roboto,Arial,sans-serif}
   function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
-  const profanityFilterKey = 'myinstants_profanity_filter_v1';
-  const PROFANITY_TERMS = [
-    'fuck','fucks','fucked','fucker','fuckers','fucking','fuckin','fck','motherfucker','motherfuckers',
-    'shit','shits','shitty','shitting','sht','bullshit','bullshitting','horseshit','wtf','stfu',
-    'bitch','bitches','bitchy','bitching','btch','bch','sonofabitch',
-    'ass','asshole','assholes','dumbass','dumbasses','jackass','jackasses','badass',
-    'bastard','bastards','cunt','cunts','dick','dicks','dickhead','dickheads',
-    'cock','cocks','cocksucker','dck','pussy','pussies','whore','whores','slut','sluts',
-    'nigger','niggers','nigga','niggas','faggot','faggots','fag','fags',
-    'twat','wanker','wankers','prick','pricks','piss','pissed','pissing',
-    'damn','goddamn','hell','crap'
-  ];
-  let profanityFilterEnabled = true;
-  try {
-    const savedFilter = localStorage.getItem(profanityFilterKey);
-    if (savedFilter !== null) profanityFilterEnabled = savedFilter === 'true';
-  } catch {}
-  function containsProfanity(value) {
-    const text = String(value ?? '')
-      .normalize('NFKD')
-      .replace(/[\u0300-\u036f]/g, '')
-      .toLowerCase()
-      .replace(/[013457@$]/g, c => ({'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s'}[c] || c))
-      .replace(/(.)\1{2,}/g, '$1');
-    return PROFANITY_TERMS.some(term => {
-      const separatedLetters = term.split('').join('[^a-z0-9]*');
-      return new RegExp('(^|[^a-z0-9])' + separatedLetters + '(?:$|[^a-z0-9])', 'i').test(text);
-    });
-  }
   function safeSoundURL(raw) {
     try {
       const u = new URL(String(raw || ''), MY);
@@ -195,7 +193,7 @@ body{font-family:Roboto,Arial,sans-serif}
     } catch { return ''; }
   }
   function detailURL(item) {
-    const raw = String(item.url || item.page_url || item.pageUrl || '');
+    const raw = String(item.url || item.page_url || '');
     if (raw.startsWith(MY + '/en/instant/')) return raw;
     const slug = String(item.slug || item.id || '').replace(/^\/+|\/+$/g,'');
     return slug ? `${MY}/en/instant/${encodeURIComponent(slug)}/` : MY;
@@ -203,21 +201,21 @@ body{font-family:Roboto,Arial,sans-serif}
   function normalize(item, index) {
     const mp3 = safeSoundURL(item.mp3 || item.sound || item.audio || (String(item.url || '').match(/\.mp3(?:\?|$)/i) ? item.url : ''));
     const name = String(item.title || item.name || item.label || 'Untitled sound');
-    const id = String(item.id || item.slug || item.sound_id || mp3 || name + '-' + index);
-    const moderationText = [item.title,item.name,item.label,item.slug,item.id,item.category,item.description,item.tags,item.url,item.page_url,item.pageUrl,item.transcript,item.subtitle,item.caption,item.text,item.author]
+    const id = String(item.id || item.slug || item.sound_id || mp3 || (name + '-' + index));
+    const metadata = [item.title,item.name,item.label,item.slug,item.id,item.category,item.description,item.tags,item.url,item.page_url,item.pageUrl,item.transcript,item.subtitle,item.caption,item.text]
       .map(value => Array.isArray(value) ? value.join(' ') : (value && typeof value === 'object' ? Object.values(value).join(' ') : String(value ?? '')))
       .join(' ');
-    return {id, name, mp3, pageUrl:detailURL(item), moderationText, color:'#dc3545'};
+    return {id, name, mp3, pageUrl:detailURL(item), metadata, color:'#dc3545'};
   }
   function filterItems(items) {
-    const valid = items.filter(item => item.mp3);
+    const playable = items.filter(item => item.mp3);
     if (!profanityFilterEnabled) {
       state.filteredCount = 0;
-      return valid;
+      return playable;
     }
-    const allowed = valid.filter(item => !containsProfanity(item.moderationText || item.name));
-    state.filteredCount = valid.length - allowed.length;
-    return allowed;
+    const clean = playable.filter(item => !containsProfanity(item.metadata || item.name));
+    state.filteredCount = playable.length - clean.length;
+    return clean;
   }
   async function requestJSON(url) {
     const response = await fetch(url, {method:'GET', mode:'cors', cache:'no-store', headers:{'Accept':'application/json'}});
@@ -239,18 +237,18 @@ body{font-family:Roboto,Arial,sans-serif}
     return `${FALLBACK_API}/feed?${p}`;
   }
   function setModeButtons() {
-    root.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
   }
   function setPagination() {
     pageLabel.textContent = state.mode === 'favorites' ? 'Saved sounds' : `Page ${state.page}${state.totalPages ? ` of ${state.totalPages}` : ''}`;
     prevBtn.disabled = state.mode === 'favorites' || state.page <= 1;
     nextBtn.disabled = state.mode === 'favorites' || !(state.hasNext || state.page < state.totalPages);
-    byId('pagination').hidden = state.mode === 'favorites';
+    document.getElementById('pagination').hidden = state.mode === 'favorites';
   }
   function setMeta() {
     const names = {trending:'Trending in United States',recent:'Just added',best:'Best of all time',search:`Search results for “${state.query}”`,favorites:'Your favorites'};
-    byId('crumb-current').textContent = names[state.mode] || 'Sounds';
-    countEl.textContent = state.items.length + ' sounds on this page' + (state.filteredCount ? ' · ' + state.filteredCount + ' hidden by filter' : '');
+    document.getElementById('crumb-current').textContent = names[state.mode] || 'Sounds';
+    countEl.textContent = `${state.items.length} sounds on this page${state.filteredCount ? ` · ${state.filteredCount} hidden by filter` : ''}`;
     setModeButtons(); setPagination();
   }
   function cardMarkup(item, i) {
@@ -283,7 +281,7 @@ body{font-family:Roboto,Arial,sans-serif}
     stopAudio();
     state.mode = 'favorites'; state.query=''; state.page=1;
     state.items = filterItems([...favorites.values()].map((x,i) => normalize(x,i)));
-    say(state.items.length + ' saved sound' + (state.items.length===1?'':'s') + ' stored on this device.' + (profanityFilterEnabled ? ' · ' + state.filteredCount + ' listing(s) hidden by the profanity filter' : ' · profanity filter off'));
+    say(`${state.items.length} saved sound${state.items.length===1?'':'s'} stored on this device.${profanityFilterEnabled ? ` · ${state.filteredCount} hidden by filter` : ' · profanity filter off'}`);
     render();
   }
   async function load(mode=state.mode, query=state.query, page=1) {
@@ -296,7 +294,7 @@ body{font-family:Roboto,Arial,sans-serif}
     countEl.textContent='Loading…';
     pageLabel.textContent=`Page ${page}`;
     prevBtn.disabled = page <= 1; nextBtn.disabled = true;
-    byId('pagination').hidden = false;
+    document.getElementById('pagination').hidden = false;
     say('Loading sounds from the MyInstants catalogue…');
     let response, provider='primary', error;
     try {
@@ -320,7 +318,7 @@ body{font-family:Roboto,Arial,sans-serif}
     state.totalPages = Number(response.total_pages || response.pages || (provider==='fallback' ? 0 : 50)) || 0;
     state.hasNext = typeof response.has_next === 'boolean' ? response.has_next : (state.totalPages ? page < state.totalPages : rawItems.length > 0);
     if (provider==='fallback' && !response.total_pages) state.totalPages=0;
-    say((provider==='primary' ? 'Live catalogue connected' : 'Backup catalogue connected') + ' · audio streams from MyInstants' + (profanityFilterEnabled ? ' · ' + state.filteredCount + ' listing(s) hidden by the profanity filter' : ' · profanity filter off'));
+    say(`${provider==='primary' ? 'Live catalogue connected' : 'Backup catalogue connected'} · audio streams from MyInstants${profanityFilterEnabled ? ` · ${state.filteredCount} hidden by filter` : ' · profanity filter off'}`);
     render();
   }
   function stopAudio() {
@@ -364,23 +362,23 @@ body{font-family:Roboto,Arial,sans-serif}
     e.preventDefault(); const q=searchInput.value.trim();
     if (q.length<2) { notify('Enter at least 2 characters to search.'); return; }
     load('search',q,1);
-    byId('navbarSupportedContent').classList.remove('open');
+    document.getElementById('navbarSupportedContent').classList.remove('open');
   });
-  root.querySelectorAll('.nav-mode,[data-mode].page-chip').forEach(btn=>btn.addEventListener('click',()=>{
+  document.querySelectorAll('.nav-mode,[data-mode].page-chip').forEach(btn=>btn.addEventListener('click',()=>{
     const mode=btn.dataset.mode;
     if (mode==='favorites') showFavorites(); else load(mode,'',1);
-    byId('nav-category-menu').classList.remove('open');
+    document.getElementById('nav-category-menu').classList.remove('open');
   }));
-  byId('favorites-view').addEventListener('click',showFavorites);
-  byId('brand').addEventListener('click',e=>{e.preventDefault();searchInput.value='';load('trending','',1);});
-  byId('crumb-home').addEventListener('click',e=>{e.preventDefault();searchInput.value='';load('trending','',1);});
-  byId('category-toggle').addEventListener('click',()=>byId('nav-category-menu').classList.toggle('open'));
-  root.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{
-    const q=btn.dataset.category; searchInput.value=q; load('search',q,1); byId('nav-category-menu').classList.remove('open');
+  document.getElementById('favorites-view').addEventListener('click',showFavorites);
+  document.getElementById('brand').addEventListener('click',e=>{e.preventDefault();searchInput.value='';load('trending','',1);});
+  document.getElementById('crumb-home').addEventListener('click',e=>{e.preventDefault();searchInput.value='';load('trending','',1);});
+  document.getElementById('category-toggle').addEventListener('click',()=>document.getElementById('nav-category-menu').classList.toggle('open'));
+  document.querySelectorAll('[data-category]').forEach(btn=>btn.addEventListener('click',()=>{
+    const q=btn.dataset.category; searchInput.value=q; load('search',q,1); document.getElementById('nav-category-menu').classList.remove('open');
   }));
   prevBtn.addEventListener('click',()=>{if(state.page>1)load(state.mode,state.query,state.page-1);});
   nextBtn.addEventListener('click',()=>{if(state.mode!=='favorites' && (state.hasNext || state.page<state.totalPages))load(state.mode,state.query,state.page+1);});
-  const profanityToggle = byId('profanity-filter');
+  const profanityToggle = document.getElementById('profanity-filter');
   if (profanityToggle) {
     profanityToggle.checked = profanityFilterEnabled;
     profanityToggle.addEventListener('change', () => {
@@ -390,12 +388,12 @@ body{font-family:Roboto,Arial,sans-serif}
       else load(state.mode, state.query, state.page);
     });
   }
-  byId('local-menu-toggle').addEventListener('click',()=>byId('navbarSupportedContent').classList.toggle('open'));
-  byId('mobile-search').addEventListener('click',()=>{
+  document.getElementById('local-menu-toggle').addEventListener('click',()=>document.getElementById('navbarSupportedContent').classList.toggle('open'));
+  document.getElementById('mobile-search').addEventListener('click',()=>{
     searchForm.classList.toggle('d-none'); searchForm.classList.toggle('d-flex'); searchInput.focus();
   });
-  root.addEventListener('click',e=>{
-    if (!e.target.closest('.nav-category-wrap')) byId('nav-category-menu').classList.remove('open');
+  document.addEventListener('click',e=>{
+    if (!e.target.closest('.nav-category-wrap')) document.getElementById('nav-category-menu').classList.remove('open');
   });
   load('trending','',1);
 })();
