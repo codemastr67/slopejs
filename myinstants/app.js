@@ -37,12 +37,12 @@
   }
   const profanityFilterKey = 'myinstants_profanity_filter_v1';
   const PROFANITY_TERMS = [
-    'fuck','fucks','fucked','fucker','fuckers','fucking','fuckin','motherfucker','motherfuckers',
-    'shit','shits','shitty','shitting','bullshit','bullshitting','horseshit',
-    'bitch','bitches','bitchy','bitching','sonofabitch',
+    'fuck','fucks','fucked','fucker','fuckers','fucking','fuckin','fck','motherfucker','motherfuckers',
+    'shit','shits','shitty','shitting','sht','bullshit','bullshitting','horseshit','wtf','stfu',
+    'bitch','bitches','bitchy','bitching','btch','bch','sonofabitch',
     'ass','asshole','assholes','dumbass','dumbasses','jackass','jackasses','badass',
     'bastard','bastards','cunt','cunts','dick','dicks','dickhead','dickheads',
-    'cock','cocks','cocksucker','pussy','pussies','whore','whores','slut','sluts',
+    'cock','cocks','cocksucker','dck','pussy','pussies','whore','whores','slut','sluts',
     'nigger','niggers','nigga','niggas','faggot','faggots','fag','fags',
     'twat','wanker','wankers','prick','pricks','piss','pissed','pissing',
     'damn','goddamn','hell','crap'
@@ -81,7 +81,7 @@
     const mp3 = safeSoundURL(item.mp3 || item.sound || item.audio || (String(item.url || '').match(/\.mp3(?:\?|$)/i) ? item.url : ''));
     const name = String(item.title || item.name || item.label || 'Untitled sound');
     const id = String(item.id || item.slug || item.sound_id || mp3 || name + '-' + index);
-    const moderationText = [item.title,item.name,item.label,item.slug,item.id,item.category,item.description,item.tags,item.url,item.page_url,item.pageUrl]
+    const moderationText = [item.title,item.name,item.label,item.slug,item.id,item.category,item.description,item.tags,item.url,item.page_url,item.pageUrl,item.transcript,item.subtitle,item.caption,item.text,item.author]
       .map(value => Array.isArray(value) ? value.join(' ') : (value && typeof value === 'object' ? Object.values(value).join(' ') : String(value ?? '')))
       .join(' ');
     return {id, name, mp3, pageUrl:detailURL(item), moderationText, color:'#dc3545'};
