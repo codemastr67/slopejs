@@ -123,6 +123,21 @@ body{font-family:Roboto,Arial,sans-serif}
 <script>
 (() => {
   'use strict';
+  window.addEventListener('error', event => {
+    const status = document.getElementById('load-status');
+    if (status) {
+      status.textContent = 'App error: ' + (event.message || 'Unknown JavaScript error');
+      status.classList.add('error');
+    }
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const status = document.getElementById('load-status');
+    if (status) {
+      const reason = event.reason && event.reason.message ? event.reason.message : String(event.reason || 'Unknown promise error');
+      status.textContent = 'App error: ' + reason;
+      status.classList.add('error');
+    }
+  });
   const profanityFilterKey = 'myinstants_profanity_filter_v1';
   const PROFANITY_TERMS = [
     'fuck','fucks','fucked','fucker','fuckers','fucking','fuckin','fck','motherfucker','motherfuckers',
@@ -152,8 +167,8 @@ body{font-family:Roboto,Arial,sans-serif}
       return new RegExp('(^|[^a-z0-9])' + separated + '(?:$|[^a-z0-9])', 'i').test(normalized);
     });
   }
-  const API = 'https://myinstants-api.page.gd';
-  const FALLBACK_API = 'https://myinstants.thakur.dev/api';
+  const API = 'https://myinstants.thakur.dev/api';
+  const FALLBACK_API = 'https://myinstants-api.page.gd';
   const MY = 'https://www.myinstants.com';
   const grid = document.getElementById('sound-grid');
   const searchForm = document.getElementById('local-search-form');
@@ -226,15 +241,19 @@ body{font-family:Roboto,Arial,sans-serif}
   }
   function primaryURL(mode, query, page) {
     const p = new URLSearchParams({page:String(page)});
-    if (mode === 'search') { p.set('q', query); return `${API}/search?${p}`; }
-    if (mode === 'recent') return `${API}/recent?${p}`;
-    if (mode === 'best') { p.set('q','us'); return `${API}/best?${p}`; }
-    p.set('q','us'); return `${API}/trending?${p}`;
+    if (mode === 'search') {
+      p.set('q', query);
+      return `${API}/search?${p}`;
+    }
+    return `${API}/feed?${p}`;
   }
   function fallbackURL(mode, query, page) {
     const p = new URLSearchParams({page:String(page)});
     if (mode === 'search') { p.set('q',query); return `${FALLBACK_API}/search?${p}`; }
-    return `${FALLBACK_API}/feed?${p}`;
+    if (mode === 'recent') return `${FALLBACK_API}/recent?${p}`;
+    if (mode === 'best') { p.set('q','us'); return `${FALLBACK_API}/best?${p}`; }
+    p.set('q','us');
+    return `${FALLBACK_API}/trending?${p}`;
   }
   function setModeButtons() {
     document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
