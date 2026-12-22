@@ -2,8 +2,23 @@
   'use strict';
   const root = document.currentScript?.__myinstantsRoot || document.currentScript?.getRootNode?.() || document;
   const byId = id => root.getElementById ? root.getElementById(id) : root.querySelector('#' + id);
-  const API = 'https://myinstants-api.page.gd';
-  const FALLBACK_API = 'https://myinstants.thakur.dev/api';
+  window.addEventListener('error', event => {
+    const status = byId('load-status');
+    if (status) {
+      status.textContent = 'App error: ' + (event.message || 'Unknown JavaScript error');
+      status.classList.add('error');
+    }
+  });
+  window.addEventListener('unhandledrejection', event => {
+    const status = byId('load-status');
+    if (status) {
+      const reason = event.reason && event.reason.message ? event.reason.message : String(event.reason || 'Unknown promise error');
+      status.textContent = 'App error: ' + reason;
+      status.classList.add('error');
+    }
+  });
+  const API = 'https://myinstants.thakur.dev/api';
+  const FALLBACK_API = 'https://myinstants-api.page.gd';
   const MY = 'https://www.myinstants.com';
   const grid = byId('sound-grid');
   const searchForm = byId('local-search-form');
@@ -105,15 +120,19 @@
   }
   function primaryURL(mode, query, page) {
     const p = new URLSearchParams({page:String(page)});
-    if (mode === 'search') { p.set('q', query); return `${API}/search?${p}`; }
-    if (mode === 'recent') return `${API}/recent?${p}`;
-    if (mode === 'best') { p.set('q','us'); return `${API}/best?${p}`; }
-    p.set('q','us'); return `${API}/trending?${p}`;
+    if (mode === 'search') {
+      p.set('q', query);
+      return `${API}/search?${p}`;
+    }
+    return `${API}/feed?${p}`;
   }
   function fallbackURL(mode, query, page) {
     const p = new URLSearchParams({page:String(page)});
     if (mode === 'search') { p.set('q',query); return `${FALLBACK_API}/search?${p}`; }
-    return `${FALLBACK_API}/feed?${p}`;
+    if (mode === 'recent') return `${FALLBACK_API}/recent?${p}`;
+    if (mode === 'best') { p.set('q','us'); return `${FALLBACK_API}/best?${p}`; }
+    p.set('q','us');
+    return `${FALLBACK_API}/trending?${p}`;
   }
   function setModeButtons() {
     root.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('active', b.dataset.mode === state.mode));
