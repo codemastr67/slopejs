@@ -11,24 +11,25 @@
   const shadow = host.attachShadow({mode:'open'});
   const status = document.createElement('div');
   status.textContent = 'Loading MyInstants sound library…';
-  status.style.cssText = 'padding:14px;font:14px Arial,sans-serif;color:#555;';
+  status.style.cssText = 'padding:14px;background:#222!important;color:#e1e1e1!important;font:14px Arial,sans-serif;';
   shadow.appendChild(status);
 
   function scopeStylesheet(css) {
-    return css.replace(/(^|})\s*([^{}]+)\{/g, (whole, boundary, selector) => {
+    return css.replace(/(^|})\\s*([^{}]+)\\{/g, (whole, boundary, selector) => {
       if (selector.trim().startsWith('@')) return whole;
       const scoped = selector.split(',').map(part => {
         let value = part;
-        value = value.replace(/^(\s*)(?:html|body|:root)\b/i, '$1:host');
-        value = value.replace(/(\s+)(?:html|body|:root)\b/gi, '$1:host');
+        value = value.replace(/^(\\s*)(?:html|body|:root)\\b/i, '$1:host');
+        value = value.replace(/(\\s+)(?:html|body|:root)\\b/gi, '$1:host');
         return value;
       }).join(',');
       return boundary + scoped + '{';
     });
   }
 
-  const pageURL = 'https://raw.githubusercontent.com/codemastr67/slopejs/main/myinstants/index.html';
-  const appURL = 'https://raw.githubusercontent.com/codemastr67/slopejs/main/myinstants/app.js';
+  const baseURL = 'https://raw.githubusercontent.com/codemastr67/slopejs/main/myinstants/';
+  const pageURL = baseURL + 'index.html';
+  const appURL = baseURL + 'app.js';
 
   fetch(pageURL, {mode:'cors',cache:'no-store'})
     .then(response => {
@@ -60,6 +61,7 @@
       shadow.replaceChildren(...styleNodes);
       shadow.appendChild(forcedTheme);
       shadow.appendChild(pageContent);
+
       const importedContent = pageContent.querySelector('#content');
       if (importedContent) {
         importedContent.style.setProperty('background-color', '#15202b', 'important');
@@ -69,30 +71,28 @@
       const importedNav = pageContent.querySelector('.bg-bar');
       if (importedNav) importedNav.style.setProperty('background-color', '#1e2732', 'important');
 
-      const appScript = document.createElement('script');
-      appScript.src = appURL + '?v=7';
-      appScript.async = false;
-      appScript.__myinstantsRoot = shadow;
-      appScript.addEventListener('error', () => {
-        status.textContent = 'MyInstants app.js could not load. Try refreshing the page.';
-        status.style.color = '#b02a37';
-        shadow.appendChild(status);
-      });
-      appScript.addEventListener('load', () => {
-        if (status.isConnected) status.remove();
-      });
-      window.addEventListener('error', event => {
-        if (event.filename && event.filename.indexOf('/myinstants/app.js') !== -1) {
-          status.textContent = 'MyInstants script error: ' + (event.message || 'Unknown error');
-          status.style.color = '#b02a37';
-          shadow.appendChild(status);
-        }
-      });
-      document.head.appendChild(appScript);
+      status.textContent = 'Loading sound catalogue…';
+      shadow.appendChild(status);
+
+      // Fetch the application as text and execute it inline. This avoids
+      // the external script-loading failure observed in Google Sites embeds.
+      return fetch(appURL + '?v=8', {mode:'cors',cache:'no-store'})
+        .then(response => {
+          if (!response.ok) throw new Error('App fetch failed: HTTP ' + response.status);
+          return response.text();
+        })
+        .then(appSource => {
+          const appScript = document.createElement('script');
+          appScript.type = 'text/javascript';
+          appScript.__myinstantsRoot = shadow;
+          appScript.textContent = appSource;
+          document.head.appendChild(appScript);
+          status.remove();
+        });
     })
     .catch(error => {
       status.textContent = 'MyInstants could not load: ' + (error && error.message ? error.message : 'network error');
-      status.style.color = '#b02a37';
+      status.style.color = '#ff7777';
       shadow.appendChild(status);
     });
 })();
