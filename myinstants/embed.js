@@ -5,7 +5,7 @@
 
   const host = document.createElement('div');
   host.setAttribute('data-myinstants-embed', 'true');
-  host.style.cssText = 'display:block;width:100%;min-height:640px;background:#fff;color:#212529;';
+  host.style.cssText = 'display:block;width:100%;min-height:640px;background:#222!important;color:#e1e1e1!important;color-scheme:dark;';
   loader.insertAdjacentElement('afterend', host);
 
   const shadow = host.attachShadow({mode:'open'});
@@ -39,12 +39,17 @@
       const page = new DOMParser().parseFromString(source, 'text/html');
       const pageContent = document.createElement('div');
       pageContent.className = 'myinstants-embed-content';
+      pageContent.style.cssText = 'display:block;width:100%;min-height:640px;background:#222!important;color:#e1e1e1!important;color-scheme:dark;';
 
       page.head.querySelectorAll('style').forEach(original => {
         const style = document.createElement('style');
         style.textContent = scopeStylesheet(original.textContent || '');
         shadow.appendChild(style);
       });
+
+      const forcedTheme = document.createElement('style');
+      forcedTheme.textContent = ':host{display:block!important;min-height:640px!important;background:#222!important;color:#e1e1e1!important;color-scheme:dark!important}.myinstants-embed-content{display:block!important;min-height:640px!important;background:#222!important;color:#e1e1e1!important}#content{background:#15202b!important;color:#e1e1e1!important;min-height:100vh!important}.bg-bar,footer{background:#1e2732!important;color:#e1e1e1!important}';
+      shadow.appendChild(forcedTheme);
 
       Array.from(page.body.childNodes).forEach(node => {
         if (node.nodeType === 1 && node.tagName === 'SCRIPT') return;
@@ -53,10 +58,19 @@
 
       const styleNodes = Array.from(shadow.childNodes).filter(node => node.nodeType === 1 && node.tagName === 'STYLE');
       shadow.replaceChildren(...styleNodes);
+      shadow.appendChild(forcedTheme);
       shadow.appendChild(pageContent);
+      const importedContent = pageContent.querySelector('#content');
+      if (importedContent) {
+        importedContent.style.setProperty('background-color', '#15202b', 'important');
+        importedContent.style.setProperty('color', '#e1e1e1', 'important');
+        importedContent.style.setProperty('min-height', '100vh', 'important');
+      }
+      const importedNav = pageContent.querySelector('.bg-bar');
+      if (importedNav) importedNav.style.setProperty('background-color', '#1e2732', 'important');
 
       const appScript = document.createElement('script');
-      appScript.src = appURL + '?v=5';
+      appScript.src = appURL + '?v=7';
       appScript.async = false;
       appScript.__myinstantsRoot = shadow;
       appScript.addEventListener('error', () => {
