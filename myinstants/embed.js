@@ -29,7 +29,7 @@
     });
   }
 
-  fetch(new URL('index.html', base).href, {mode:'cors', cache:'no-store'})
+  fetch('https://raw.githubusercontent.com/codemastr67/slopejs/main/myinstants/index.html', {mode:'cors', cache:'no-store'})
     .then(response => {
       if (!response.ok) throw new Error('HTTP ' + response.status);
       return response.text();
