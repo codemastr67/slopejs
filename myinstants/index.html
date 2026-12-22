@@ -180,9 +180,7 @@ body{font-family:Roboto,Arial,sans-serif}
       .normalize('NFKD')
       .replace(/[\u0300-\u036f]/g, '')
       .toLowerCase()
-      .replace(/[013457@$]/g, c => ({'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','
-</body>
-</html>:'s'}[c] || c))
+      .replace(/[013457@$]/g, c => ({'0':'o','1':'i','3':'e','4':'a','5':'s','7':'t','@':'a','$':'s'}[c] || c))
       .replace(/(.)\1{2,}/g, '$1');
     return PROFANITY_TERMS.some(term => {
       const separatedLetters = term.split('').join('[^a-z0-9]*');
