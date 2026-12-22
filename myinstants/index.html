@@ -114,15 +114,12 @@ body{font-family:Roboto,Arial,sans-serif}
   <div id="current-player"></div>
   <div id="instants_container"><div class="instants result-page" id="sound-grid" aria-live="polite"></div></div>
   <div hidden id="no-results">No sounds found. Try another search.</div>
-  <div id="pagination"><button class="page-chip" id="prev-page" type="button" disabled>← Previous</button><span class="page-label" id="page-label">Page 1</span><button class="<script src="./app.js"></script>.addEventListener('click',()=>document.getElementById('navbarSupportedContent').classList.toggle('open'));
-  document.getElementById('mobile-search').addEventListener('click',()=>{
-    searchForm.classList.toggle('d-none'); searchForm.classList.toggle('d-flex'); searchInput.focus();
-  });
-  document.addEventListener('click',e=>{
-    if (!e.target.closest('.nav-category-wrap')) document.getElementById('nav-category-menu').classList.remove('open');
-  });
-  load('trending','',1);
-})();
-</script>
+  <div id="pagination"><button class="page-chip" id="prev-page" type="button" disabled>← Previous</button><span class="page-label" id="page-label">Page 1</span><button class="page-chip" id="next-page" type="button" disabled>Next →</button></div>
+  <div id="library-note">Sounds stream directly from MyInstants. The profanity filter screens sound names and catalogue metadata, not the audio itself; clips with clean titles may still contain explicit speech.</div>
+  <div aria-live="polite" id="toast" role="status"></div>
+  <footer class="local-footer">Standalone MyInstants browser · No ads, ad scripts, or tracking · Audio streams from MyInstants</footer>
+ </div>
+</div>
+<script src="./app.js"></script>
 </body>
 </html>
